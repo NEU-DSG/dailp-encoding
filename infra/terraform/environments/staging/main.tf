@@ -15,48 +15,30 @@ terraform {
   }
 }
 
-variable "staging" {
-  type = object({
-    account_id                = string
-    vpc_id                    = string
-    private_subnet_ids        = set(string)
-    client_cidrs              = set(string)
-    certificate_arn           = string
-    database_security_group   = string
-    database_url_secret_arn   = string
-  })
-}
 
 provider "aws" {
   region              = "us-east-1"
   allowed_account_ids = [var.staging.account_id]
 }
 
-variable "image" {
-  description = "GraphQL release image in ECR, pinned by digest."
-  type        = string
-}
-
-variable "desired_count" {
-  description = "Number of staging Fargate tasks to run."
-  type        = number
-  default     = 1
-}
 
 module "graphql-api" {
   source = "../../modules/graphql-api"
   name = "dailp-graphql-staging"
   stage = "staging"
 
-  vpc_id = var.staging.vpc_id
-  private_subnet_ids = var.staging.private_subnet_ids
-  client_cidrs = var.staging.client_cidrs
-  certificate_arn = var.staging.certificate_arn
-  database_security_group = var.staging.database_security_group
-  database_url_secret_arn = var.staging.database_url_secret_arn
-
   image = var.image
+  task_size = var.task_size
   desired_count = var.desired_count
+
+  vpc_id = var.foundation.vpc_id
+  private_subnet_ids = var.foundation.private_subnet_ids
+  client_cidrs = var.staging.client_cidrs
+
+  certificate_arn = var.staging.certificate_arn
+
+  database_security_group = var.foundation.database_security_group
+  database_url_secret_arn = var.foundation.database_url_secret_arn
 }
 
 output "task_security_group_id" {

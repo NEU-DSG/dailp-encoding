@@ -1,7 +1,7 @@
-variable "stage"                   { type = string }
-variable "image"                   { type = string }
-variable "database_url_secret_arn" { type = string }
-variable "desired_count"           { type = number }
+
+locals {
+  container_port = 8080
+}
 
 resource "aws_iam_role" "execution" {
   name_prefix = "${var.name}-exec-"
@@ -39,8 +39,8 @@ resource "aws_ecs_task_definition" "graphql" {
   family                   = var.name
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
-  cpu                      = "512"
-  memory                   = "1024"
+  cpu                      = tostring(var.task_size.cpu_units)
+  memory                   = tostring(var.task_size.memory_mib)
   execution_role_arn       = aws_iam_role.execution.arn
 
   runtime_platform {

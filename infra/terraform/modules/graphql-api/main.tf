@@ -6,24 +6,11 @@ terraform {
   }
 }
 
-variable "name"   { type = string }
-variable "vpc_id" { type = string }
-variable "private_subnet_ids" { type = set(string) }
-variable "client_cidrs"       { type = set(string) }
-variable "certificate_arn"    { type = string }
-variable "database_security_group" { type = string }
-
-locals {
-  container_port = 8080
-}
-
-
 resource "aws_security_group" "task" {
   name_prefix = "${var.name}-task-"
   description = "GraphQL API Fargate tasks"
   vpc_id      = var.vpc_id
 }
-
 
 resource "aws_security_group" "alb" {
   name_prefix = "${var.name}-alb-"
