@@ -7,5 +7,6 @@ output "foundation" {
     database_security_group = module.database.security_group_id
     rds_admin_secret_arn    = module.database.admin_secret_arn
     database_url_secret_arn = aws_secretsmanager_secret.app_database_url.arn
+    migration_database_url_secret_arn = aws_secretsmanager_secret.migration_database_url.arn
   }
 }

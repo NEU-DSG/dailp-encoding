@@ -7,6 +7,8 @@ terraform {
       version = "~> 6.0"
     }
   }
+
+  backend "s3" {}
 }
 
 provider "aws" {
@@ -111,5 +113,10 @@ module "database" {
 
 resource "aws_secretsmanager_secret" "app_database_url" {
   name_prefix = "${var.name}-database-url-"
-  description = "DATABASE_URL populated by the database initialization job"
+  description = "JSON password secret for the GraphQL database login"
+}
+
+resource "aws_secretsmanager_secret" "migration_database_url" {
+  name_prefix = "${var.name}-migration-database-url-"
+  description = "JSON password secret for the SQLx migration job"
 }

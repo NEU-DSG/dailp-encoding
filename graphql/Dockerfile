@@ -48,6 +48,22 @@ COPY --from=builder \
     /workspace/graphql/schema.graphql \
     /schema.graphql
 
+# RDS CA certificate for validation
+FROM scratch AS rds-ca
+ADD --chmod=0644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /rds-ca.pem
+
+# sqlx tools
+FROM base AS sqlx-tools
+RUN cargo install sqlx-cli --version 0.7.4 --locked \
+    --no-default-features --features rustls,postgres
+
+# bootstrap the db
+FROM python:3.14-slim-bookworm AS db-bootstrap
+RUN pip install --no-cache-dir "boto3==1.40.0" "psycopg[binary]==3.2.13"
+COPY --from=rds-ca /rds-ca.pem /etc/ssl/certs/rds-ca.pem
+COPY infra/release/db-bootstrap.py /db-bootstrap.py
+ENTRYPOINT ["python", "-u", "/db-bootstrap.py"]
+
 # release image
 FROM debian:bookworm-slim AS release
 
@@ -56,6 +72,7 @@ RUN apt-get update \
         ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
+COPY --from=rds-ca /rds-ca.pem /etc/ssl/certs/rds-ca.pem
 COPY --from=builder \
     /workspace/target/release/dailp-graphql-local \
     /usr/local/bin/dailp-graphql-server
