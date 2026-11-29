@@ -1,0 +1,5 @@
+bucket       = "dailp-clean-terraform-state"
+key          = "db-jobs/staging.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true
