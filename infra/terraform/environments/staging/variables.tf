@@ -1,14 +1,3 @@
-variable "staging" {
-  type = object({
-    account_id                = string
-    vpc_id                    = string
-    private_subnet_ids        = set(string)
-    client_cidrs              = set(string)
-    certificate_arn           = string
-    database_security_group   = string
-    database_url_secret_arn   = string
-  })
-}
 
 variable "staging" {
   type = object({
