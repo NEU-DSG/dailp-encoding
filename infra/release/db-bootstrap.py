@@ -27,7 +27,7 @@ DATABASE_LOGINS = (
 
 
 def database_url(username: str, password: str) -> str:
-    host = os.environ["POSTGRES_HOST"]
+    host = os.environ["PGHOST"]
     tls = urlencode({"sslmode": "verify-full", "sslrootcert": CA})
     return (
         f"postgresql://{quote(username, safe='')}:{quote(password, safe='')}"

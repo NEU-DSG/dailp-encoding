@@ -63,7 +63,7 @@ class DatabaseBootstrapTest(unittest.TestCase):
             patch.dict(
                 os.environ,
                 {
-                    "POSTGRES_HOST": "127.0.0.1",
+                    "PGHOST": "127.0.0.1",
                     "RDS_ADMIN_SECRET_ARN": "admin",
                     "MIGRATION_SECRET_ARN": "migrator",
                     "APP_SECRET_ARN": "app",
