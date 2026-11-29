@@ -11,6 +11,7 @@ variable "foundation" {
   type = object({
     vpc_id                  = string
     private_subnet_ids      = set(string)
+    postgres_address        = string
     database_security_group = string
     database_url_secret_arn = string
   })

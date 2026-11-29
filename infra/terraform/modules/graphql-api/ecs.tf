@@ -58,8 +58,13 @@ resource "aws_ecs_task_definition" "graphql" {
       protocol      = "tcp"
     }]
 
-    environment = [{ name = "TF_STAGE", value = var.stage }]
-    secrets     = [{ name = "DATABASE_URL", valueFrom = var.database_url_secret_arn }]
+    environment = [
+      { name = "TF_STAGE", value = var.stage },
+      { name = "DATABASE_URL", value = "postgresql://dailp_app@${var.postgres_address}:5432/dailp" },
+      { name = "PGSSLMODE", value = "verify-full" },
+      { name = "PGSSLROOTCERT", value = "/etc/ssl/certs/rds-ca.pem" },
+    ]
+    secrets = [{ name = "PGPASSWORD", valueFrom = "${var.database_url_secret_arn}:password::" }]
   }])
 }
 

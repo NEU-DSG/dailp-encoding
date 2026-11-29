@@ -64,6 +64,15 @@ COPY --from=rds-ca /rds-ca.pem /etc/ssl/certs/rds-ca.pem
 COPY infra/release/db-bootstrap.py /db-bootstrap.py
 ENTRYPOINT ["python", "-u", "/db-bootstrap.py"]
 
+# migrations
+FROM postgres:18-bookworm AS migrate
+COPY --from=sqlx-tools /usr/local/cargo/bin/sqlx /usr/local/bin/sqlx
+COPY --from=rds-ca /rds-ca.pem /etc/ssl/certs/rds-ca.pem
+COPY types/migrations /migrations
+COPY infra/release/grant-app-access.sql /grant-app-access.sql
+COPY infra/release/db-migrate.sh /db-migrate.sh
+ENTRYPOINT ["/bin/sh", "/db-migrate.sh"]
+
 # release image
 FROM debian:bookworm-slim AS release
 

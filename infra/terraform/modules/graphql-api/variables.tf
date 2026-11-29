@@ -10,6 +10,7 @@ variable "client_cidrs"       { type = set(string) }
 
 variable "certificate_arn"    { type = string }
 
+variable "postgres_address" { type = string }
 variable "database_security_group" { type = string }
 variable "database_url_secret_arn" { type = string }
 

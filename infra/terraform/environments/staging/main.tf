@@ -37,6 +37,7 @@ module "graphql-api" {
 
   certificate_arn = var.staging.certificate_arn
 
+  postgres_address        = var.foundation.postgres_address
   database_security_group = var.foundation.database_security_group
   database_url_secret_arn = var.foundation.database_url_secret_arn
 }
