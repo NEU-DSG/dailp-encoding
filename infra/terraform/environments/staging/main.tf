@@ -42,6 +42,15 @@ module "graphql-api" {
   database_url_secret_arn = var.foundation.database_url_secret_arn
 }
 
+
+resource "aws_vpc_security_group_ingress_rule" "postgres_from_graphql" {
+  security_group_id            = var.foundation.database_security_group
+  referenced_security_group_id = module.graphql-api.task_security_group_id
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+}
+
 output "task_security_group_id" {
   value = module.graphql-api.task_security_group_id
 }
