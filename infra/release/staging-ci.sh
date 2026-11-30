@@ -61,8 +61,7 @@ resolve_db_job_images() {
   local images_json="$1"
   local bootstrap_task bootstrap_image migration_image
 
-  # The DB jobs root registers both task definitions. Preserve the deployed
-  # bootstrap image even though this release only runs the migration.
+  # The DB jobs root registers both task definitions
   bootstrap_task="$(terraform -chdir="$db_jobs" output -json run |
     jq -er '.task_definitions["db-bootstrap"]')" || return
   bootstrap_image="$(aws_staging ecs describe-task-definition \
@@ -156,7 +155,6 @@ main() {
   local phase="$1" prefix
   prefix="$(make_s3_plans_prefix)"
 
-  # Keep the path in script scope for the EXIT trap.
   release_work_dir="$(mktemp -d)"
   trap 'rm -rf -- "$release_work_dir"' EXIT
 
