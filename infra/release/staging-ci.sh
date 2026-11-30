@@ -153,7 +153,7 @@ main() {
   check_ref
   check_identity
 
-  local phase="$1" prefix release_work_dir
+  local phase="$1" prefix
   prefix="$(make_s3_plans_prefix)"
 
   # Keep the path in script scope for the EXIT trap.
