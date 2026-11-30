@@ -31,6 +31,11 @@ variable "image" {
   type        = string
 }
 
+variable "smoke_image" {
+  description = "GraphQL smoke-test image in ECR, pinned by digest."
+  type        = string
+}
+
 variable "desired_count" {
   description = "Number of staging Fargate tasks to run."
   type        = number

@@ -9,3 +9,11 @@ output "load_balancer_dns_name" {
 output "load_balancer_zone_id" {
   value = aws_lb.graphql.zone_id
 }
+
+output "alb_security_group_id" {
+  value = aws_security_group.alb.id
+}
+
+output "cluster_arn" {
+  value = aws_ecs_cluster.graphql.arn
+}

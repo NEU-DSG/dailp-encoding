@@ -92,6 +92,7 @@ function main() {
   # publish images
   migration_image="$(publish_image "$region" "$ecr_uri" "$tag_suffix" migrate)"
   graphql_image="$(publish_image "$region" "$ecr_uri" "$tag_suffix" release)"
+  smoke_image="$(publish_image "$region" "$ecr_uri" "$tag_suffix" graphql-smoke)"
   if [[ "$include_bootstrap" == true ]]; then
     bootstrap_image="$(publish_image "$region" "$ecr_uri" "$tag_suffix" db-bootstrap)"
   fi
@@ -99,8 +100,9 @@ function main() {
   jq -n \
     --arg graphql_image "$graphql_image" \
     --arg migration_image "$migration_image" \
+    --arg smoke_image "$smoke_image" \
     --arg bootstrap_image "$bootstrap_image" \
-    '{graphql_image: $graphql_image, migration_image: $migration_image}
+    '{graphql_image: $graphql_image, migration_image: $migration_image, smoke_image: $smoke_image}
        + (if $bootstrap_image == "" then {} else {bootstrap_image: $bootstrap_image} end)'
 
 }

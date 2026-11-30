@@ -73,6 +73,16 @@ COPY infra/release/grant-app-access.sql /grant-app-access.sql
 COPY infra/release/db-migrate.sh /db-migrate.sh
 ENTRYPOINT ["/bin/sh", "/db-migrate.sh"]
 
+# smoke test
+FROM debian:bookworm-slim AS graphql-smoke
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl jq \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY infra/release/graphql-smoke.sh /graphql-smoke.sh
+ENTRYPOINT ["/bin/sh", "/graphql-smoke.sh"]
+
 # release image
 FROM debian:bookworm-slim AS release
 
