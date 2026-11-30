@@ -35,7 +35,7 @@ module "graphql-api" {
   private_subnet_ids = var.foundation.private_subnet_ids
   client_cidrs = var.staging.client_cidrs
 
-  certificate_arn = var.staging.certificate_arn
+  certificate_arn = aws_acm_certificate_validation.api.certificate_arn
 
   postgres_address        = var.foundation.postgres_address
   database_security_group = var.foundation.database_security_group

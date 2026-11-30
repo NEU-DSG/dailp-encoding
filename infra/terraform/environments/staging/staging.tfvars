@@ -3,4 +3,6 @@ task_size = {
   memory_mib = 1024
 }
 
+api_hostname = "api.staging.captainslog.website"
+
 desired_count = 1

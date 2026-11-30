@@ -3,7 +3,6 @@ variable "staging" {
   type = object({
     account_id      = string
     client_cidrs    = set(string)
-    certificate_arn = string
   })
 }
 
@@ -15,6 +14,16 @@ variable "foundation" {
     database_security_group = string
     database_url_secret_arn = string
   })
+}
+
+variable "api_hostname" {
+  type        = string
+  description = "Hostname for the API service."
+}
+
+variable "public_dns_zone_id" {
+  type        = string
+  description = "Route53 zone ID for the public DNS zone."
 }
 
 variable "image" {
