@@ -17,3 +17,7 @@ output "alb_security_group_id" {
 output "cluster_arn" {
   value = aws_ecs_cluster.graphql.arn
 }
+
+output "service_name" {
+  value = aws_ecs_service.graphql.name
+}

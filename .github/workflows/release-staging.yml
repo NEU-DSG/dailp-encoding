@@ -13,7 +13,7 @@ permissions:
 env:
   TF_IN_AUTOMATION: 'true'
   TF_VAR_account_id: ${{ vars.STAGING_ACCOUNT_ID }}
-  STATE_BUCKET: ${{ vars.STAGING_STATE_BUCKET }}
+
   STAGING_CLIENT_CIDRS: ${{ vars.STAGING_CLIENT_CIDRS }}
 
 jobs:

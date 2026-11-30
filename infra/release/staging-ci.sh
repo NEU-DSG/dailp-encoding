@@ -5,6 +5,7 @@ foundation=infra/terraform/foundation
 dns=infra/terraform/dns
 db_jobs=infra/terraform/db-jobs
 app=infra/terraform/environments/staging
+staging_config_file=infra/release/staging-release-config.json
 plan_bundle_name=plans.tgz
 
 check_args() {
@@ -25,6 +26,15 @@ check_ref() {
   fi
 }
 
+staging_config() {
+  jq -er "$1 | strings | select(length > 0)" "$staging_config_file"
+}
+
+load_staging_config() {
+  release_region="$(staging_config '.region')"
+  release_state_bucket="$(staging_config '.state_bucket')"
+}
+
 check_identity() {
   local actual_account
   actual_account="$(aws_staging sts get-caller-identity --query Account --output text)" || return
@@ -35,14 +45,7 @@ check_identity() {
 }
 
 aws_staging() {
-  aws --region us-east-1 --no-cli-pager "$@"
-}
-
-init_root() {
-  local root="$1"
-  shift
-  terraform -chdir="$root" init -input=false \
-    -backend-config="bucket=$STATE_BUCKET" "$@"
+  aws --region "$release_region" --no-cli-pager "$@"
 }
 
 save_plan() {
@@ -99,9 +102,7 @@ tar_plan_bundle() {
 plan_release() {
   local work="$1" prefix="$2" digest
   local images_json="$work/images.json" bundle="$work/$plan_bundle_name"
-
-  init_root "$foundation" -backend-config=staging.s3.tfbackend
-  init_root "$dns" -backend-config=region=us-east-1
+  bash infra/release/init-staging.sh foundation dns
 
   bash infra/release/backend.sh > "$images_json"
   set_plan_environment "$images_json"
@@ -119,7 +120,7 @@ plan_release() {
 }
 
 apply_release() {
-  local work="$1" prefix="$2" cluster
+  local work="$1" prefix="$2" cluster app_service
   local bundle="$work/$plan_bundle_name"
 
   if [[ "${PLAN_ATTEMPT:-}" != "$GITHUB_RUN_ATTEMPT" ]]; then
@@ -138,18 +139,22 @@ apply_release() {
 
   terraform -chdir="$app" apply -input=false -lock-timeout=2m "$work/graphql.tfplan"
   cluster="$(terraform -chdir="$app" output -json smoke_run | jq -er '.cluster')"
-  aws_staging ecs wait services-stable --cluster "$cluster" --services dailp-graphql-staging
+  app_service="$(terraform -chdir="$app" output -raw graphql_service_name)"
+  aws_staging ecs wait services-stable --cluster "$cluster" --services "$app_service"
   bash infra/release/run-graphql-smoke.sh
 }
 
 make_s3_plans_prefix() {
-  printf 's3://%s/staging-release-plans/%s/%s\n' \
-    "${STATE_BUCKET:?Set STAGING_STATE_BUCKET}" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+  local plan_prefix
+  plan_prefix="$(staging_config '.plan_prefix')" || return
+  printf 's3://%s/%s/%s/%s\n' \
+    "$release_state_bucket" "$plan_prefix" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
 }
 
 main() {
   check_args "$@"
   check_ref
+  load_staging_config
   check_identity
 
   local phase="$1" prefix
@@ -158,8 +163,7 @@ main() {
   release_work_dir="$(mktemp -d)"
   trap 'rm -rf -- "$release_work_dir"' EXIT
 
-  init_root "$db_jobs" -backend-config=staging.s3.tfbackend
-  init_root "$app" -backend-config=region=us-east-1
+  bash infra/release/init-staging.sh db_jobs app
   case "$phase" in
     plan) plan_release "$release_work_dir" "$prefix" ;;
     apply) apply_release "$release_work_dir" "$prefix" ;;

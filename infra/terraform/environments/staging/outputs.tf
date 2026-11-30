@@ -1,3 +1,7 @@
+output "graphql_service_name" {
+  value = module.graphql-api.service_name
+}
+
 output "smoke_run" {
   value = {
     cluster         = module.graphql-api.cluster_arn

@@ -1,0 +1,14 @@
+{
+  "environment": "staging",
+  "region": "us-east-1",
+  "github_repository": "zcstarr/dailp-encoding",
+  "state_bucket": "dailp-clean-terraform-state",
+  "state_keys": {
+    "foundation": "foundation/staging.tfstate",
+    "dns": "dns/captainslog/terraform.tfstate",
+    "db_jobs": "db-jobs/staging.tfstate",
+    "app": "ecs/staging/terraform.tfstate"
+  },
+  "release_iam_state_key": "release-iam/staging.tfstate",
+  "plan_prefix": "staging-release-plans"
+}

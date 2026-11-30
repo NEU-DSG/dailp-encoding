@@ -8,16 +8,11 @@ terraform {
     }
   }
 
-  backend "s3" {
-    key          = "release-iam/staging.tfstate"
-    region       = "us-east-1"
-    encrypt      = true
-    use_lockfile = true
-  }
+  backend "s3" {}
 }
 
 provider "aws" {
-  region              = "us-east-1"
+  region              = local.release_config.region
   allowed_account_ids = [var.account_id]
 }
 
@@ -30,17 +25,19 @@ resource "aws_iam_openid_connect_provider" "github" {
   }
 }
 
-# TODO replace the repo here with the canonical NEU-DSG repo
 locals {
+  release_config = jsondecode(file("${path.module}/../../release/staging-release-config.json"))
+
+  # TODO switch github_repository in the release config to the canonical NEU-DSG repo.
   release_role_subjects = {
-    plan   = "repo:zcstarr/dailp-encoding:ref:refs/heads/main"
-    deploy = "repo:zcstarr/dailp-encoding:environment:staging"
+    plan   = "repo:${local.release_config.github_repository}:ref:refs/heads/main"
+    deploy = "repo:${local.release_config.github_repository}:environment:${local.release_config.environment}"
   }
 }
 
 resource "aws_iam_role" "release" {
   for_each = local.release_role_subjects
-  name     = "dailp-staging-${each.key}"
+  name     = "dailp-${local.release_config.environment}-${each.key}"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

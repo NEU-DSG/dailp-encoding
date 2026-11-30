@@ -8,12 +8,7 @@ terraform {
     }
   }
 
-  # TODO replace this with real route53 website based bucket dailp
-  backend "s3" {
-    key          = "dns/captainslog/terraform.tfstate"
-    encrypt      = true
-    use_lockfile = true
-  }
+  backend "s3" {}
 }
 
 variable "account_id" {
