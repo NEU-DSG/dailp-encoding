@@ -1,5 +1,5 @@
 resource "aws_acm_certificate" "api" {
-  domain_name       = var.api_hostname
+  domain_name       = local.release_config.graphql.api_hostname
   validation_method = "DNS"
 
   lifecycle {

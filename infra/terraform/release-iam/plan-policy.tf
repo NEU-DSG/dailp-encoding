@@ -13,6 +13,12 @@ data "terraform_remote_state" "release" {
   }
 }
 
+data "aws_route53_zone" "api_private" {
+  name         = local.release_config.graphql.api_hostname
+  private_zone = true
+  vpc_id       = data.terraform_remote_state.release["foundation"].outputs.foundation.vpc_id
+}
+
 locals {
   plan_bucket_arn = "arn:aws:s3:::${local.release_config.state_bucket}"
   plan_state_keys = values(local.release_config.state_keys)
@@ -45,7 +51,7 @@ locals {
   )
 
   plan_public_zone_arn  = "arn:aws:route53:::hostedzone/${data.terraform_remote_state.release["dns"].outputs.zone_id}"
-  plan_private_zone_arn = var.private_dns_zone_id == null ? null : "arn:aws:route53:::hostedzone/${var.private_dns_zone_id}"
+  plan_private_zone_arn = data.aws_route53_zone.api_private.arn
 }
 
 resource "aws_iam_role_policy" "plan" {
@@ -54,7 +60,7 @@ resource "aws_iam_role_policy" "plan" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = concat([
+    Statement = [
       {
         Sid      = "ListStateAndWorkspacePrefixes"
         Effect   = "Allow"
@@ -162,13 +168,14 @@ resource "aws_iam_role_policy" "plan" {
         Sid      = "ReadDnsRecords"
         Effect   = "Allow"
         Action   = ["route53:GetHostedZone", "route53:ListResourceRecordSets"]
-        Resource = compact([local.plan_public_zone_arn, local.plan_private_zone_arn])
+        Resource = [local.plan_public_zone_arn, local.plan_private_zone_arn]
       },
-      ], local.plan_private_zone_arn == null ? [] : [{
+      {
         Sid      = "ReadPrivateZoneTags"
         Effect   = "Allow"
         Action   = "route53:ListTagsForResource"
         Resource = local.plan_private_zone_arn
-    }])
+      },
+    ]
   })
 }

@@ -63,7 +63,7 @@ resource "aws_ecs_task_definition" "smoke" {
     essential = true
 
     environment = [
-      { name = "API_HOSTNAME", value = var.api_hostname }
+      { name = "API_HOSTNAME", value = local.release_config.graphql.api_hostname }
     ]
 
     logConfiguration = {

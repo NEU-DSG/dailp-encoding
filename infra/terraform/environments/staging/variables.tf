@@ -16,10 +16,6 @@ variable "foundation" {
   })
 }
 
-variable "api_hostname" {
-  type        = string
-  description = "Hostname for the API service."
-}
 
 variable "public_dns_zone_id" {
   type        = string

@@ -1,5 +1,5 @@
 resource "aws_route53_zone" "api_private" {
-  name = var.api_hostname
+  name = local.release_config.graphql.api_hostname
 
   vpc {
     vpc_id = var.foundation.vpc_id
@@ -8,7 +8,7 @@ resource "aws_route53_zone" "api_private" {
 
 resource "aws_route53_record" "api_private" {
   zone_id = aws_route53_zone.api_private.zone_id
-  name    = var.api_hostname
+  name    = local.release_config.graphql.api_hostname
   type    = "A"
 
   alias {

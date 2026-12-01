@@ -13,6 +13,7 @@
   "plan_prefix": "staging-release-plans",
   "graphql": {
     "name": "dailp-graphql-staging",
+    "api_hostname": "api.staging.captainslog.website",
     "smoke_task_family": "dailp-staging-graphql-smoke"
   }
 }
