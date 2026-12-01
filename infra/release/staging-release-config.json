@@ -2,6 +2,7 @@
   "environment": "staging",
   "region": "us-east-1",
   "github_repository": "zcstarr/dailp-encoding",
+  "github_oidc_subject_prefix": "repo:zcstarr@173187/dailp-encoding@1443656454",
   "state_bucket": "dailp-clean-terraform-state",
   "state_keys": {
     "foundation": "foundation/staging.tfstate",

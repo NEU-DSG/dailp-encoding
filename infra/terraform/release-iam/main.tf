@@ -28,10 +28,9 @@ resource "aws_iam_openid_connect_provider" "github" {
 locals {
   release_config = jsondecode(file("${path.module}/../../release/staging-release-config.json"))
 
-  # TODO switch github_repository in the release config to the canonical NEU-DSG repo.
   release_role_subjects = {
-    plan   = "repo:${local.release_config.github_repository}:ref:refs/heads/main"
-    deploy = "repo:${local.release_config.github_repository}:environment:${local.release_config.environment}"
+    plan   = "${local.release_config.github_oidc_subject_prefix}:ref:refs/heads/main"
+    deploy = "${local.release_config.github_oidc_subject_prefix}:environment:${local.release_config.environment}"
   }
 }
 
