@@ -1,3 +1,7 @@
+output "graphql_cluster_arn" {
+  value = module.graphql-api.cluster_arn
+}
+
 output "graphql_service_name" {
   value = module.graphql-api.service_name
 }

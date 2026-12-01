@@ -10,5 +10,9 @@
     "app": "ecs/staging/terraform.tfstate"
   },
   "release_iam_state_key": "release-iam/staging.tfstate",
-  "plan_prefix": "staging-release-plans"
+  "plan_prefix": "staging-release-plans",
+  "graphql": {
+    "name": "dailp-graphql-staging",
+    "smoke_task_family": "dailp-staging-graphql-smoke"
+  }
 }

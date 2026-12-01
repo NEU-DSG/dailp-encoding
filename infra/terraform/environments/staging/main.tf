@@ -18,9 +18,13 @@ provider "aws" {
 }
 
 
+locals {
+  release_config = jsondecode(file("${path.module}/../../../release/staging-release-config.json"))
+}
+
 module "graphql-api" {
   source = "../../modules/graphql-api"
-  name = "dailp-graphql-staging"
+  name = local.release_config.graphql.name
   stage = "staging"
 
   image = var.image

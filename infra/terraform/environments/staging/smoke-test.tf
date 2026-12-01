@@ -21,7 +21,7 @@ resource "aws_vpc_security_group_ingress_rule" "alb_from_smoke" {
 }
 
 resource "aws_iam_role" "smoke_execution" {
-  name_prefix = "dailp-staging-smoke-exec-"
+  name_prefix = "dailp-${local.release_config.environment}-smoke-exec-"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -40,12 +40,12 @@ resource "aws_iam_role_policy_attachment" "smoke_execution" {
 }
 
 resource "aws_cloudwatch_log_group" "smoke" {
-  name              = "/ecs/dailp-staging-graphql-smoke"
+  name              = "/ecs/${local.release_config.graphql.smoke_task_family}"
   retention_in_days = 1
 }
 
 resource "aws_ecs_task_definition" "smoke" {
-  family                   = "dailp-staging-graphql-smoke"
+  family                   = local.release_config.graphql.smoke_task_family
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
   cpu                      = "256"

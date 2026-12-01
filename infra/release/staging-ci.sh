@@ -138,7 +138,7 @@ apply_release() {
   bash infra/release/run-db-job.sh db-migrate
 
   terraform -chdir="$app" apply -input=false -lock-timeout=2m "$work/graphql.tfplan"
-  cluster="$(terraform -chdir="$app" output -json smoke_run | jq -er '.cluster')"
+  cluster="$(terraform -chdir="$app" output -raw graphql_cluster_arn)"
   app_service="$(terraform -chdir="$app" output -raw graphql_service_name)"
   aws_staging ecs wait services-stable --cluster "$cluster" --services "$app_service"
   bash infra/release/run-graphql-smoke.sh

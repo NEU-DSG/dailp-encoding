@@ -37,10 +37,12 @@ jq '.tasks[0] | {stoppedReason, containers: [.containers[] | {name, exitCode, re
 
 if ! jq -e 'any(.tasks[0].containers[]?; .name == "graphql-smoke" and .exitCode == 0)' \
     <<< "$result" >/dev/null; then
-  aws_staging logs get-log-events \
-    --log-group-name /ecs/dailp-staging-graphql-smoke \
-    --log-stream-name "smoke/graphql-smoke/${task##*/}" \
-    --query 'events[].message' --output text || true
+  if smoke_task_family="$(jq -er '.graphql.smoke_task_family' "$repo_root/infra/release/staging-release-config.json")"; then
+    aws_staging logs get-log-events \
+      --log-group-name "/ecs/$smoke_task_family" \
+      --log-stream-name "smoke/graphql-smoke/${task##*/}" \
+      --query 'events[].message' --output text || true
+  fi
   exit 1
 fi
 
