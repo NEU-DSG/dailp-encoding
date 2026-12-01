@@ -1,0 +1,18 @@
+
+name       = "dailp-staging"
+
+network = {
+  vpc_cidr = "10.43.0.0/16"
+  nat_az   = "us-east-1a"
+
+  private_subnet_slots = {
+    "us-east-1a" = 1
+    "us-east-1b" = 2
+  }
+}
+
+database = {
+  instance_class        = "db.t4g.small"
+  allocated_storage_gib = 20
+  multi_az              = false
+}

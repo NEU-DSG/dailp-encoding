@@ -1,0 +1,70 @@
+name: Release staging backend
+
+on: workflow_dispatch
+
+concurrency:
+  group: release-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TF_IN_AUTOMATION: 'true'
+  TF_VAR_account_id: ${{ vars.STAGING_ACCOUNT_ID }}
+
+  STAGING_CLIENT_CIDRS: ${{ vars.STAGING_CLIENT_CIDRS }}
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      sha256: ${{ steps.plans.outputs.sha256 }}
+      attempt: ${{ steps.plans.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.10.5'
+          terraform_wrapper: false
+      - uses: docker/setup-buildx-action@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.STAGING_PLAN_ROLE_ARN }}
+          aws-region: us-east-1
+          allowed-account-ids: ${{ vars.STAGING_ACCOUNT_ID }}
+          mask-aws-account-id: true
+      - name: Publish images and plan release
+        id: plans
+        run: bash infra/release/staging-ci.sh plan
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: plan
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.10.5'
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.STAGING_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+          allowed-account-ids: ${{ vars.STAGING_ACCOUNT_ID }}
+          mask-aws-account-id: true
+      - name: Apply reviewed plans, migrate, and smoke-test
+        env:
+          PLAN_SHA256: ${{ needs.plan.outputs.sha256 }}
+          PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}
+        run: bash infra/release/staging-ci.sh apply
