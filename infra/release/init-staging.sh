@@ -27,6 +27,7 @@ staging_root_path() {
     db_jobs) printf '%s\n' "$db_jobs" ;;
     app) printf '%s\n' "$app" ;;
     release_iam) printf '%s\n' 'infra/terraform/release-iam' ;;
+    cognito) printf '%s\n' 'infra/terraform/cognito' ;;
     *)
       printf 'Unknown staging Terraform root: %s\n' "$1" >&2
       return 2
@@ -38,9 +39,10 @@ init_staging_root() {
   local target="$1" root key
   local key_query=".state_keys.$target"
   root="$(staging_root_path "$target")" || return
-  if [[ "$target" == release_iam ]]; then
-    key_query='.release_iam_state_key'
-  fi
+  case "$target" in
+    release_iam) key_query='.release_iam_state_key' ;;
+    cognito) key_query='.cognito_state_key' ;;
+  esac
 
   key="$(staging_config "$key_query")" || return
   terraform -chdir="$root" init -input=false \
@@ -50,7 +52,7 @@ init_staging_root() {
 
 
 usage() {
-  printf '%s\n' 'Usage: bash infra/release/init-staging.sh {foundation|dns|db_jobs|app|release_iam} ...'
+  printf '%s\n' 'Usage: bash infra/release/init-staging.sh {foundation|dns|db_jobs|app|release_iam|cognito} ...'
 }
 
 check_args() {

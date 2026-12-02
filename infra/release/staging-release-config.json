@@ -11,6 +11,7 @@
     "app": "ecs/staging/terraform.tfstate"
   },
   "release_iam_state_key": "release-iam/staging.tfstate",
+  "cognito_state_key": "cognito/staging.tfstate",
   "plan_prefix": "staging-release-plans",
   "graphql": {
     "name": "dailp-graphql-staging",
