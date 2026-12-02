@@ -27,6 +27,15 @@ async fn main() -> tide::Result<()> {
     pretty_env_logger::init();
     let mut app = tide::new();
 
+    // create verifier for cognito
+    let verifier = if matches!(std::env::var("TF_STAGE").as_deref(), Ok("staging")) {
+        Some(
+            cognito::Verifier::from_env()
+                .map_err(|err| tide::Error::new(StatusCode::InternalServerError, err))?,
+        )
+    } else {
+        None
+    };
     // create schema
     let schema = Schema::build(query::Query, query::Mutation, EmptySubscription)
         .extension(ApolloTracing)
@@ -58,9 +67,11 @@ async fn main() -> tide::Result<()> {
 
     // add tide endpoint
     app.at("/graphql").post(async_graphql_tide::graphql(schema));
+
     app.at("/graphql-edit").post(AuthedEndpoint::new(
         authed_schema,
         dailp::Database::connect(None)?,
+        verifier,
     ));
 
     // enable graphql playground
@@ -95,33 +106,39 @@ async fn main() -> tide::Result<()> {
 struct AuthedEndpoint {
     schema: Schema<query::Query, query::Mutation, EmptySubscription>,
     database: dailp::Database,
+    verifier: Option<cognito::Verifier>,
 }
 
 impl AuthedEndpoint {
     fn new(
         schema: Schema<query::Query, query::Mutation, EmptySubscription>,
         database: dailp::Database,
+        verifier: Option<cognito::Verifier>,
     ) -> Self {
-        Self { schema, database }
+        Self {
+            schema,
+            database,
+            verifier,
+        }
     }
 }
 
 #[async_trait::async_trait]
 impl Endpoint<()> for AuthedEndpoint {
     async fn call(&self, req: tide::Request<()>) -> tide::Result {
-        let authorization = req.header("Authorization");
+        let authorization = req
+            .header("Authorization")
+            .and_then(|values| values.iter().next());
 
-        let user: Option<UserInfo> = authorization
-            .and_then(|values| values.iter().next())
-            .and_then(
-                |value| match cognito::user_info_from_authorization(value.as_str()) {
-                    Ok(value) => Some(value),
-                    Err(err) => {
-                        error!("{:?}", err);
-                        None
-                    }
-                },
-            );
+        let user: Option<UserInfo> = match authorization {
+            Some(value) => {
+                cognito::user_info_from_authorization(value.as_str(), self.verifier.as_ref())
+                    .await
+                    .inspect_err(|err| error!("{err:?}"))
+                    .ok()
+            }
+            None => None,
+        };
 
         if let Some(user_id) = user.as_ref().map(|u| u.id) {
             self.database.upsert_dailp_user(user_id).await?;
