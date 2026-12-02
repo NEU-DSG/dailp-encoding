@@ -37,14 +37,8 @@ staging_root_path() {
 
 init_staging_root() {
   local target="$1" root key
-  local key_query=".state_keys.$target"
   root="$(staging_root_path "$target")" || return
-  case "$target" in
-    release_iam) key_query='.release_iam_state_key' ;;
-    cognito) key_query='.cognito_state_key' ;;
-  esac
-
-  key="$(staging_config "$key_query")" || return
+  key="$(staging_config ".state_keys.$target")" || return
   terraform -chdir="$root" init -input=false \
     -backend-config="bucket=$release_state_bucket" -backend-config="region=$release_region" \
     -backend-config="key=$key" -backend-config=encrypt=true -backend-config=use_lockfile=true

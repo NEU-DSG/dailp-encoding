@@ -8,10 +8,10 @@
     "foundation": "foundation/staging.tfstate",
     "dns": "dns/captainslog/terraform.tfstate",
     "db_jobs": "db-jobs/staging.tfstate",
-    "app": "ecs/staging/terraform.tfstate"
+    "app": "ecs/staging/terraform.tfstate",
+    "release_iam": "release-iam/staging.tfstate",
+    "cognito": "cognito/staging.tfstate"
   },
-  "release_iam_state_key": "release-iam/staging.tfstate",
-  "cognito_state_key": "cognito/staging.tfstate",
   "plan_prefix": "staging-release-plans",
   "graphql": {
     "name": "dailp-graphql-staging",

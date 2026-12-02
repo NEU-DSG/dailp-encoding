@@ -21,8 +21,11 @@ data "aws_route53_zone" "api_private" {
 
 locals {
   plan_bucket_arn = "arn:aws:s3:::${local.release_config.state_bucket}"
-  plan_state_keys = values(local.release_config.state_keys)
-  plan_lock_keys  = [for root in ["db_jobs", "app"] : "${local.release_config.state_keys[root]}.tflock"]
+
+  # The state inventory also contains admin-only roots.
+  plan_readable_roots = ["app", "db_jobs", "dns", "foundation"]
+  plan_state_keys     = [for root in local.plan_readable_roots : local.release_config.state_keys[root]]
+  plan_lock_keys      = [for root in ["db_jobs", "app"] : "${local.release_config.state_keys[root]}.tflock"]
 
   regional_reads = {
     StringEquals = { "aws:RequestedRegion" = local.release_config.region }
