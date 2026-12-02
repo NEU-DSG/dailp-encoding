@@ -40,6 +40,12 @@ module "graphql-api" {
   postgres_address        = var.foundation.postgres_address
   database_security_group = var.foundation.database_security_group
   database_url_secret_arn = var.foundation.database_url_secret_arn
+
+  cognito = {
+    region       = local.release_config.region
+    user_pool_id = var.cognito_user_pool_id
+    client_id    = var.cognito_client_id
+  }
 }
 
 

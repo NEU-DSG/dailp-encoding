@@ -14,6 +14,16 @@ variable "postgres_address" { type = string }
 variable "database_security_group" { type = string }
 variable "database_url_secret_arn" { type = string }
 
+variable "cognito" {
+  description = "Cognito user pool and app client used by GraphQL."
+  type = object({
+    region       = string
+    user_pool_id = string
+    client_id    = string
+  })
+  nullable = false
+}
+
 variable "task_size" {
   type = object({
     cpu_units  = number

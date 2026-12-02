@@ -13,6 +13,8 @@ permissions:
 env:
   TF_IN_AUTOMATION: 'true'
   TF_VAR_account_id: ${{ vars.STAGING_ACCOUNT_ID }}
+  TF_VAR_cognito_user_pool_id: ${{ vars.STAGING_COGNITO_USER_POOL_ID }}
+  TF_VAR_cognito_client_id: ${{ vars.STAGING_COGNITO_CLIENT_ID }}
 
   STAGING_CLIENT_CIDRS: ${{ vars.STAGING_CLIENT_CIDRS }}
 

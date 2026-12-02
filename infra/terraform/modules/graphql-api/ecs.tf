@@ -60,6 +60,9 @@ resource "aws_ecs_task_definition" "graphql" {
 
     environment = [
       { name = "TF_STAGE", value = var.stage },
+      { name = "DAILP_AWS_REGION", value = var.cognito.region },
+      { name = "DAILP_USER_POOL", value = var.cognito.user_pool_id },
+      { name = "DAILP_USER_POOL_CLIENT", value = var.cognito.client_id },
       { name = "DATABASE_URL", value = "postgresql://dailp_app@${var.postgres_address}:5432/dailp" },
       { name = "PGSSLMODE", value = "verify-full" },
       { name = "PGSSLROOTCERT", value = "/etc/ssl/certs/rds-ca.pem" },

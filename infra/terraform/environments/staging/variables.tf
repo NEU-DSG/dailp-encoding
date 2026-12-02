@@ -22,6 +22,28 @@ variable "public_dns_zone_id" {
   description = "Route53 zone ID for the public DNS zone."
 }
 
+variable "cognito_user_pool_id" {
+  description = "ID of the Cognito user pool"
+  type        = string
+  nullable    = false
+
+  validation {
+    condition     = trimspace(var.cognito_user_pool_id) != ""
+    error_message = "Set TF_VAR_cognito_user_pool_id to the staging Cognito user pool ID."
+  }
+}
+
+variable "cognito_client_id" {
+  description = "ID of the staging Cognito app client."
+  type        = string
+  nullable    = false
+
+  validation {
+    condition     = trimspace(var.cognito_client_id) != ""
+    error_message = "Set TF_VAR_cognito_client_id to the staging Cognito app client ID."
+  }
+}
+
 variable "image" {
   description = "GraphQL release image in ECR, pinned by digest."
   type        = string
