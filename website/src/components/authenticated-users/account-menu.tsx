@@ -1,6 +1,10 @@
-import React from "react"
+import React, { useEffect, useState } from "react"
 import { Popover, PopoverDisclosure, usePopoverState } from "reakit"
+import { useCredentials } from "src/auth"
+import { Environment, deploymentEnvironment } from "src/env"
 import * as Dailp from "src/graphql/dailp"
+import { loginHeader } from "src/pages/auth/user-auth.css"
+import Link from "../link/link"
 import { subtleButton } from "../subtle-button/subtle-button.css"
 import { AccountActionsMenu } from "./account-actions-menu"
 
@@ -26,5 +30,37 @@ export const AccountMenu = () => {
         <AccountActionsMenu {...data?.userInfo} />
       </Popover>
     </>
+  )
+}
+
+export const LoginHeaderButton = ({
+  className,
+}: { className?: string } = {}) => {
+  const [isClient, setIsClient] = useState(false)
+  const token = useCredentials()
+
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
+
+  // FIXME remove this flag when DAILP TI launches in a stable form
+  if (deploymentEnvironment === Environment.Production) {
+    return null
+  }
+
+  if (!isClient) {
+    return <div className={loginHeader}>Loading...</div>
+  }
+
+  return (
+    <div className={loginHeader}>
+      {token ? (
+        <AccountMenu />
+      ) : (
+        <Link href="/auth/login" className={className}>
+          Log in
+        </Link>
+      )}
+    </div>
   )
 }

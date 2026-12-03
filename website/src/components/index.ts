@@ -1,4 +1,12 @@
-export { Button, IconButton, CleanButton } from "./button/button"
+export {
+  Button,
+  IconButton,
+  CleanButton,
+  CancelButton,
+  CloseButton,
+  SubmitButton,
+} from "./button/button"
+export { EmptyDialog, ConfirmationDialog } from "./dialog/dialog"
 export { default as Link } from "./link/link"
 export { Select, Label } from "./select/select"
 export { AudioPlayer } from "./audio-player/audio-player"

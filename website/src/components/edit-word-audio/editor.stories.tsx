@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import React from "react"
 import { Provider, createClient } from "urql"
 import { never } from "wonka"
-import { EditorEditWordAudio } from "./editor"
+import { EditorPublishedWordAudio, EditorUnpublishedWordAudio } from "./editor"
 
 function createMockUrqlClient() {
   const client = createClient({
@@ -56,9 +56,10 @@ const mockWordBase = {
   editedAudio: [],
 }
 
-const meta: Meta<typeof EditorEditWordAudio> = {
-  title: "Documents/EditorEditWordAudio",
-  component: EditorEditWordAudio,
+const meta: Meta<typeof EditorPublishedWordAudio> = {
+  title: "Documents/EditorWordAudio",
+  component: EditorPublishedWordAudio,
+  args: { editable: true },
   decorators: [
     (Story: React.FC) => (
       <Provider value={createMockUrqlClient()}>
@@ -71,13 +72,17 @@ const meta: Meta<typeof EditorEditWordAudio> = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+const renderUnpublished = (
+  args: React.ComponentProps<typeof EditorUnpublishedWordAudio>
+) => <EditorUnpublishedWordAudio {...args} />
+
 export const NoAudio: Story = {
   args: {
     word: { ...mockWordBase, userContributedAudio: [] } as any,
   },
 }
 
-export const WithNamedContributor: Story = {
+export const PublishedWithNamedContributor: Story = {
   args: {
     word: {
       ...mockWordBase,
@@ -92,7 +97,8 @@ export const WithNamedContributor: Story = {
   },
 }
 
-export const WithUnknownContributor: Story = {
+export const UnpublishedWithUnknownContributor: Story = {
+  render: renderUnpublished,
   args: {
     word: {
       ...mockWordBase,
@@ -107,7 +113,8 @@ export const WithUnknownContributor: Story = {
   },
 }
 
-export const WithUnknownDate: Story = {
+export const UnpublishedWithUnknownDate: Story = {
+  render: renderUnpublished,
   args: {
     word: {
       ...mockWordBase,

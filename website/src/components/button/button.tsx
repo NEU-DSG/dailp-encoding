@@ -1,7 +1,8 @@
 import cx from "classnames"
-import React, { ReactElement, ReactNode, forwardRef } from "react"
+import React, { ReactNode, forwardRef } from "react"
 import { Button as ButtonBase, ButtonProps } from "reakit"
 import { withClass } from "src/style/utils"
+import Link from "../link/link"
 import * as css from "./button.css"
 
 export const Button = withClass(css.button, ButtonBase)
@@ -41,3 +42,69 @@ export const IconTextButton = forwardRef<
     </Component>
   )
 })
+
+interface CancelButtonProps {
+  onClick?: () => void
+  href?: string
+  children?: React.ReactNode
+}
+
+export const CancelButton = ({
+  onClick,
+  href,
+  children = "Cancel",
+}: CancelButtonProps) => {
+  const button = (
+    <button
+      type="button"
+      onClick={onClick}
+      className={css.dialogButton({ kind: "cancel" })}
+    >
+      {children}
+    </button>
+  )
+
+  return href ? <Link href={href}>{button}</Link> : button
+}
+
+interface CloseButtonProps {
+  onClick: () => void
+  className?: string
+}
+
+export const CloseButton = ({ onClick, className }: CloseButtonProps) => {
+  return (
+    <ButtonBase
+      className={cx(css.dialogButton({ kind: "close" }), className)}
+      onClick={onClick}
+      aria-label="Close"
+    >
+      X
+    </ButtonBase>
+  )
+}
+
+interface SubmitButtonProps {
+  onClick?: () => void
+  type?: "submit" | "button"
+  children?: React.ReactNode
+  disabled?: boolean
+}
+
+export const SubmitButton = ({
+  onClick,
+  type = "button",
+  children = "Submit",
+  disabled,
+}: SubmitButtonProps) => {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      className={css.dialogButton({ kind: "submit" })}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  )
+}

@@ -3,11 +3,7 @@ import "@reach/dialog/styles.css"
 import React, { useEffect, useState } from "react"
 import { isMobile } from "react-device-detect"
 import { Helmet } from "react-helmet"
-import {
-  MdOutlineBookmarkAdd,
-  MdOutlineBookmarkRemove,
-  MdSettings,
-} from "react-icons/md/index"
+import { MdSettings } from "react-icons/md/index"
 import { RiArrowUpCircleFill } from "react-icons/ri/index"
 import {
   Dialog,
@@ -18,11 +14,9 @@ import {
   useDialogState,
 } from "reakit"
 import { navigate } from "vite-plugin-ssr/client/router"
-import { UserRole, useUser, useUserRole } from "src/auth"
-import { useUserId } from "src/auth"
+import { UserRole, useUser, useUserId, useUserRole } from "src/auth"
 import { AudioPlayer, Breadcrumbs, Button, Link } from "src/components"
 import { BookmarkButton } from "src/components/bookmark-button/bookmark-button"
-import { IconTextButton } from "src/components/button/button"
 import { CollectionAuthGuard } from "src/components/collection-auth-guard/collection-auth-guard"
 import { CommentStateProvider } from "src/components/comment-panel/comment-state-context"
 import { CommentValueProvider } from "src/components/comment-section/edit-comment-feature"
@@ -41,6 +35,7 @@ import {
 } from "src/components/edit-word-feature/edit-word-form-context"
 import { MorphemeDetails } from "src/components/morpheme/morpheme"
 import PageImages from "src/components/page-image/page-image"
+import * as pageImageCss from "src/components/page-image/page-image.css"
 import {
   PanelDetails,
   PanelLayout,
@@ -58,6 +53,15 @@ import { useLocation } from "src/renderer/PageShell"
 import { chapterRoute, collectionWordPath } from "src/routes"
 import { mediaQueries } from "src/style/constants"
 import * as css from "./document.css"
+import {
+  PrintDialog,
+  PrintGlossary,
+  PrintLayout,
+  PrintLegend,
+  PrintSelection,
+  createDefaultPrintSelection,
+  printDocument,
+} from "./print-document"
 import { BasicMorphemeSegment, LevelOfDetail } from "./types"
 
 enum Tabs {
@@ -79,7 +83,6 @@ const AnnotatedDocumentPage = (props: { id: string }) => {
   const wordIndex = useLocation().hash
   const index = wordIndex?.replace("w", "")
   const doc = data?.document
-
   if (!doc) {
     return null
   }
@@ -116,7 +119,27 @@ const AnnotatedDocumentPage = (props: { id: string }) => {
 }
 export const Page = AnnotatedDocumentPage
 
-export const TabSet = ({ doc }: { doc: Dailp.DocumentFieldsFragment }) => {
+export const TabSet = ({
+  doc,
+  breadcrumbString,
+}: {
+  doc: Dailp.DocumentFieldsFragment
+  breadcrumbString?: string
+}) => {
+  const [printDialogOpen, setPrintDialogOpen] = useState(false)
+  const [pendingPrint, setPendingPrint] = useState<string | null>(null)
+  const [printOptions, setPrintOptions] = useState<PrintSelection>(
+    createDefaultPrintSelection
+  )
+
+  useEffect(() => {
+    if (pendingPrint === null) return
+    document.fonts.ready.then(() => {
+      window.print()
+      setPendingPrint(null)
+    })
+  }, [pendingPrint])
+
   const [isScrollVisible, setIsScrollVisible] = useState(1)
   const handleScroll = () => {
     if (document.documentElement.scrollHeight > 3000) {
@@ -136,6 +159,7 @@ export const TabSet = ({ doc }: { doc: Dailp.DocumentFieldsFragment }) => {
   }, [])
 
   const tabs = useScrollableTabState({ selectedId: Tabs.ANNOTATION })
+  const { levelOfDetail } = usePreferences()
   // const [{ data }] = Dailp.useDocumentDetailsQuery({
   //   variables: { slug: doc.slug! },
   // })
@@ -143,6 +167,18 @@ export const TabSet = ({ doc }: { doc: Dailp.DocumentFieldsFragment }) => {
   // if (!docData) {
   //   return null
   // }
+  const pageImagesContent = doc.translatedPages ? (
+    <PageImages
+      pageImages={{
+        urls:
+          doc.translatedPages
+            ?.filter((p) => !!p.image)
+            .map((p) => p.image!.url) ?? [],
+      }}
+      document={doc}
+    />
+  ) : null
+
   let scrollTopClass = null
   switch (isScrollVisible) {
     case 0:
@@ -159,6 +195,21 @@ export const TabSet = ({ doc }: { doc: Dailp.DocumentFieldsFragment }) => {
   }
   return (
     <>
+      {!isMobile && (
+        <div className={css.alignRight}>
+          <Button
+            onClick={() => {
+              if (tabs.selectedId === Tabs.IMAGES) {
+                printDocument()
+              } else {
+                setPrintDialogOpen(true)
+              }
+            }}
+          >
+            Print
+          </Button>
+        </div>
+      )}
       <div className={css.wideAndTop}>
         <TabList
           {...tabs}
@@ -204,17 +255,7 @@ export const TabSet = ({ doc }: { doc: Dailp.DocumentFieldsFragment }) => {
         id={`${Tabs.IMAGES}-panel`}
         tabId={Tabs.IMAGES}
       >
-        {doc.translatedPages ? (
-          <PageImages
-            pageImages={{
-              urls:
-                doc.translatedPages
-                  ?.filter((p) => !!p.image)
-                  .map((p) => p.image!.url) ?? [],
-            }}
-            document={doc}
-          />
-        ) : null}
+        {pageImagesContent}
       </TabPanel>
 
       <TabPanel
@@ -231,6 +272,119 @@ export const TabSet = ({ doc }: { doc: Dailp.DocumentFieldsFragment }) => {
           </EditingProvider>
         </FormProviderDoc>
       </TabPanel>
+
+      {/* Hidden Print Design Components */}
+      {(() => {
+        const showTranslation =
+          pendingPrint === Tabs.ANNOTATION ||
+          pendingPrint === "annotation-info" ||
+          (pendingPrint === null && tabs.selectedId === Tabs.ANNOTATION)
+        // The original text is printed alongside the translation, or on its own
+        // from the Original Text tab.
+        const showImages =
+          showTranslation ||
+          (pendingPrint === null && tabs.selectedId === Tabs.IMAGES)
+        const showGlossary =
+          showTranslation && printOptions.includeMorphemeGlossary
+        const showMetadata =
+          pendingPrint === "annotation-info" ||
+          (pendingPrint === null && tabs.selectedId === Tabs.INFO)
+        const pageImages =
+          doc.translatedPages?.filter((page) => !!page.image) ?? []
+        if (!showTranslation && !showImages && !showMetadata) return null
+        return (
+          <PrintLayout doc={doc} breadcrumbString={breadcrumbString}>
+            {showMetadata && (
+              <>
+                <h2 className={css.printSectionHeading}>
+                  Document Information
+                  <span className={css.printSectionHeadingRule} />
+                </h2>
+                <EditingProvider>
+                  <DocumentInfo
+                    doc={doc}
+                    selectedFields={
+                      pendingPrint === "annotation-info"
+                        ? printOptions.documentInfoFields
+                        : undefined
+                    }
+                  />
+                </EditingProvider>
+              </>
+            )}
+            {showImages &&
+              pageImages.map((page, i) => (
+                <React.Fragment key={i}>
+                  {showMetadata && i === 0 && (
+                    <div className={css.printPageBreak} />
+                  )}
+                  <h2 className={css.printSectionHeading}>
+                    Original Document
+                    <span className={css.printSectionHeadingRule} />
+                  </h2>
+                  {/* <div className={css.printImageSource}>
+                    Image Source: {page.image!.url}
+                  </div> */}
+                  <img
+                    className={pageImageCss.pageImage}
+                    src={`${page.image!.url}/full/max/0/default.jpg`}
+                    alt={`Manuscript Page ${i + 1}`}
+                  />
+                </React.Fragment>
+              ))}
+            {showTranslation && (
+              <>
+                {(showMetadata || pageImages.length > 0) && (
+                  <div className={css.printPageBreak} />
+                )}
+                <PrintLegend levelOfDetail={levelOfDetail} />
+                <h2 className={css.printSectionHeading}>
+                  Translation
+                  <span className={css.printSectionHeadingRule} />
+                </h2>
+                <div
+                  className={[
+                    css.printBodyContent,
+                    levelOfDetail >= LevelOfDetail.Pronunciation &&
+                      css.printHideParagraphTranslation,
+                    levelOfDetail === LevelOfDetail.Pronunciation &&
+                      css.printPronunciationMode,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
+                  <EditWordCheckProvider>
+                    <FormProvider>
+                      <FormProviderParagraph>
+                        <DocumentContents
+                          doc={doc}
+                          levelOfDetail={levelOfDetail}
+                          cherokeeRepresentation={printOptions.cherokeeStyle}
+                          openDetails={() => {}}
+                          wordPanelDetails={{
+                            currContents: null,
+                            setCurrContents: () => {},
+                          }}
+                        />
+                      </FormProviderParagraph>
+                    </FormProvider>
+                  </EditWordCheckProvider>
+                </div>
+              </>
+            )}
+            {showGlossary && <PrintGlossary />}
+          </PrintLayout>
+        )
+      })()}
+      <PrintDialog
+        isOpen={printDialogOpen}
+        onClose={() => setPrintDialogOpen(false)}
+        onPrint={(selection) => {
+          setPrintOptions(selection)
+          setPrintDialogOpen(false)
+          setPendingPrint(selection.printView)
+        }}
+      />
     </>
   )
 }
@@ -371,7 +525,7 @@ export const TranslationTab = ({
   )
 }
 
-const DocumentContents = ({
+export const DocumentContents = ({
   levelOfDetail,
   doc,
   openDetails,
@@ -462,6 +616,7 @@ export const DocumentTitleHeader = (p: {
     "name" | "slug"
   >[]
   doc: Dailp.DocumentFieldsFragment
+  onPrint?: () => void
 }) => {
   const { user } = useUser()
   const userId = useUserId()
@@ -498,8 +653,8 @@ export const DocumentTitleHeader = (p: {
           </div>
         )}
         <div className={css.alignRight}>
-          {!isMobile ? (
-            <Button onClick={() => window.print()}>Print</Button>
+          {!isMobile && p.onPrint ? (
+            <Button onClick={p.onPrint}>Print</Button>
           ) : null}
         </div>
       </div>

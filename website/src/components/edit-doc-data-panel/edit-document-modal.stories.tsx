@@ -23,6 +23,7 @@ function mockAnnotatedDoc(
     translatedPages: null,
     chapters: null,
     collection: null,
+    editedCollection: null,
     pageImages: null,
     ingestedAudioTrack: null,
     contributors: [],
