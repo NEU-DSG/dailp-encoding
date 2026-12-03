@@ -27,7 +27,7 @@ export const AccountMenu = () => {
       <PopoverDisclosure {...menuState} className={subtleButton}>
         {data?.userInfo?.email}
       </PopoverDisclosure>
-      <Popover {...menuState}>
+      <Popover {...menuState} className={css.accountMenuPositioner}>
         <AccountActionsMenu {...data?.userInfo} />
       </Popover>
     </>

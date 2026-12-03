@@ -27,7 +27,7 @@ export const header = style([
     zIndex: layers.second,
     "@media": {
       [mediaQueries.medium]: {
-        position: "static",
+        position: "relative",
       },
     },
   },

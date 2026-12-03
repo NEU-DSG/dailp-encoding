@@ -1,5 +1,5 @@
 import { globalStyle, style } from "@vanilla-extract/css"
-import { fonts } from "src/style/constants"
+import { fonts, layers } from "src/style/constants"
 
 export const navBar = style({
   width: "100vw",
@@ -11,7 +11,7 @@ export const navBar = style({
   alignContent: "center",
   paddingLeft: "10px",
   position: "relative",
-  zIndex: 1,
+  zIndex: layers.third,
 })
 
 export const navLinks = style({
