@@ -15,6 +15,8 @@ locals {
   release_config = jsondecode(file("${path.module}/../../release/staging-release-config.json"))
 }
 
+
+
 provider "aws" {
   region              = local.release_config.region
   allowed_account_ids = [var.account_id]
@@ -48,6 +50,7 @@ data "aws_cloudfront_cache_policy" "disabled" {
 resource "aws_cloudfront_distribution" "website" {
   enabled             = true
   default_root_object = "index.html"
+  aliases             = [local.website_hostname]
 
   origin {
     domain_name              = aws_s3_bucket.website.bucket_regional_domain_name
@@ -71,6 +74,21 @@ resource "aws_cloudfront_distribution" "website" {
 
   viewer_certificate {
     cloudfront_default_certificate = true
+    acm_certificate_arn      = aws_acm_certificate_validation.website.certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
+  }
+}
+
+resource "aws_route53_record" "website" {
+  zone_id = data.aws_route53_zone.website.zone_id
+  name    = local.website_hostname
+  type    = "A"
+
+  alias {
+    name                   = aws_cloudfront_distribution.website.domain_name
+    zone_id                = aws_cloudfront_distribution.website.hosted_zone_id
+    evaluate_target_health = false
   }
 }
 
