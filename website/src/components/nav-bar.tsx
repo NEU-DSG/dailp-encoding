@@ -1,6 +1,6 @@
+import { LoginHeaderButton } from "src/components/authenticated-users/account-menu"
 import * as Dailp from "src/graphql/dailp"
 import { HeaderPrefDrawer } from "src/mode"
-import { LoginHeaderButton } from "src/pages/auth/user-auth-layout"
 import * as cwkwCss from "src/pages/cwkw/cwkw-layout.css"
 import { useLocation } from "src/renderer/PageShell"
 import { colors } from "src/style/constants"
