@@ -28,6 +28,7 @@ staging_root_path() {
     app) printf '%s\n' "$app" ;;
     release_iam) printf '%s\n' 'infra/terraform/release-iam' ;;
     cognito) printf '%s\n' 'infra/terraform/cognito' ;;
+    website) printf '%s\n' 'infra/terraform/website' ;;
     *)
       printf 'Unknown staging Terraform root: %s\n' "$1" >&2
       return 2
