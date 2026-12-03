@@ -1071,6 +1071,26 @@ impl Mutation {
             .await?)
     }
 
+    /// Moves a chapter to a new section or parent in its collection's TOC,
+    /// taking its subchapters with it. Also publishes an unassigned chapter.
+    #[graphql(guard = "GroupGuard::new(UserGroup::Editors)")]
+    async fn move_collection_chapter(
+        &self,
+        context: &Context<'_>,
+        chapter_id: Uuid,
+        section: CollectionSection,
+        #[graphql(desc = "The chapter to nest it under, or none for top level")] parent_id: Option<
+            Uuid,
+        >,
+        #[graphql(desc = "Its new index within its parent (1-indexed)")] index_in_parent: i64,
+    ) -> FieldResult<Uuid> {
+        Ok(context
+            .data::<DataLoader<Database>>()?
+            .loader()
+            .move_collection_chapter(chapter_id, section, parent_id, index_in_parent)
+            .await?)
+    }
+
     #[graphql(guard = "GroupGuard::new(UserGroup::Editors)")]
     async fn upsert_page(&self, context: &Context<'_>, page: NewPageInput) -> FieldResult<String> {
         Ok(context

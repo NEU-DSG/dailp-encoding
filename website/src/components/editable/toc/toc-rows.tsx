@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { Draggable, Droppable } from "react-beautiful-dnd"
 import { MdDragIndicator } from "react-icons/md/index"
 import {
@@ -23,8 +23,15 @@ export const DraftRow = () => {
   } = useEditToc()
   const isCreateSelected = draftSlug === CREATE_CHAPTER
 
+  // Scroll the TOC box to the new row when it opens, since it's added at the
+  // bottom of its section or chapter and is often out of view
+  const rowRef = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    rowRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
+  }, [])
+
   return (
-    <li className={css.chapterRow.draft}>
+    <li ref={rowRef} className={css.chapterRow.draft}>
       <div className={css.chapterRowContent}>
         <div className={css.inputsOfRow}>
           <input

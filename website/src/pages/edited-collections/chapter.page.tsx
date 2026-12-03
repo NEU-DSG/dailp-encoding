@@ -2,6 +2,7 @@ import React from "react"
 import { Helmet } from "react-helmet"
 import { Breadcrumbs, Link } from "src/components"
 import { CollectionAuthGuard } from "src/components/collection-auth-guard"
+import { ChapterPublishMenu } from "src/components/editable/toc/chapter-publish-menu"
 import * as Dailp from "src/graphql/dailp"
 import { useRouteParams } from "src/renderer/PageShell"
 import { chapterRoute, collectionRoute } from "src/routes"
@@ -141,6 +142,11 @@ const ChapterPage = (props: {
             {/* If this chapter is a document, display the document contents. */}
             {document ? (
               <>
+                {/* Page chapters get this menu from DailpPageContents */}
+                <ChapterPublishMenu
+                  collectionSlug={props.collectionSlug}
+                  chapterSlug={chapter.slug}
+                />
                 <DocumentTitleHeader
                   breadcrumbs={chapter.breadcrumbs}
                   rootPath={collectionRoute(props.collectionSlug)}

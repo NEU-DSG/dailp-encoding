@@ -2062,6 +2062,66 @@ impl Database {
         Ok(chapter_id)
     }
 
+    /// Moves a chapter to a new section or parent, re-pathing its subchapters
+    /// with it so none are left behind. Publishes the chapter if it was
+    /// unassigned; subchapters keep their own indices (unassigned stay so).
+    pub async fn move_collection_chapter(
+        &self,
+        chapter_id: Uuid,
+        section: CollectionSection,
+        parent_id: Option<Uuid>,
+        index_in_parent: i64,
+    ) -> Result<Uuid> {
+        let mut tx = self.client.begin().await?;
+
+        let old_path: String = query_file_scalar!("queries/get_chapter_path_by_id.sql", chapter_id)
+            .fetch_optional(&mut *tx)
+            .await?
+            .flatten()
+            .ok_or_else(|| anyhow::anyhow!("Chapter not found"))?;
+        let labels: Vec<&str> = old_path.split('.').collect();
+        let (collection_label, chapter_label) = match labels.as_slice() {
+            [first, .., last] => (*first, *last),
+            _ => anyhow::bail!("Chapter has an invalid path"),
+        };
+
+        let new_path = if let Some(parent_id) = parent_id {
+            let parent_path: String =
+                query_file_scalar!("queries/get_chapter_path_by_id.sql", parent_id)
+                    .fetch_optional(&mut *tx)
+                    .await?
+                    .flatten()
+                    .ok_or_else(|| anyhow::anyhow!("Parent chapter not found"))?;
+            if parent_path == old_path || parent_path.starts_with(&format!("{}.", old_path)) {
+                anyhow::bail!("A chapter can't be moved under itself or its own subchapters.");
+            }
+            format!("{}.{}", parent_path, chapter_label)
+        } else {
+            format!("{}.{}", collection_label, chapter_label)
+        };
+
+        query_file!(
+            "queries/move_chapter_subtree.sql",
+            PgLTree::from_str(&old_path)?,
+            PgLTree::from_str(&new_path)?,
+            section as CollectionSection,
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        query_file!(
+            "queries/update_chapter_order.sql",
+            chapter_id,
+            section as CollectionSection,
+            index_in_parent,
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        tx.commit().await?;
+        Ok(chapter_id)
+    }
+
     /// Creates a new, unassigned page chapter whose slug comes from its title.
     pub async fn create_collection_chapter(
         &self,

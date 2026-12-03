@@ -770,6 +770,20 @@ mutation RemoveCollectionChapter($chapterId: UUID!) {
   removeCollectionChapter(chapterId: $chapterId)
 }
 
+mutation MoveCollectionChapter(
+  $chapterId: UUID!
+  $section: CollectionSection!
+  $parentId: UUID
+  $indexInParent: Int!
+) {
+  moveCollectionChapter(
+    chapterId: $chapterId
+    section: $section
+    parentId: $parentId
+    indexInParent: $indexInParent
+  )
+}
+
 mutation updateUser($user: UserUpdate!) {
   updateUser(user: $user) {
     id

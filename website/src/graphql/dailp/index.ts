@@ -1012,6 +1012,11 @@ export type Mutation = {
   /** Mutation for deleting contributor attributions */
   readonly deleteContributorAttribution: Scalars["UUID"]
   readonly insertCustomMorphemeTag: Scalars["Boolean"]
+  /**
+   * Moves a chapter to a new section or parent in its collection's TOC,
+   * taking its subchapters with it. Also publishes an unassigned chapter.
+   */
+  readonly moveCollectionChapter: Scalars["UUID"]
   /** Post a new comment on a given object */
   readonly postComment: CommentParent
   /** Removes a bookmark from a user's list of bookmarks */
@@ -1093,6 +1098,13 @@ export type MutationInsertCustomMorphemeTagArgs = {
   system: Scalars["String"]
   tag: Scalars["String"]
   title: Scalars["String"]
+}
+
+export type MutationMoveCollectionChapterArgs = {
+  chapterId: Scalars["UUID"]
+  indexInParent: Scalars["Int"]
+  parentId: InputMaybe<Scalars["UUID"]>
+  section: CollectionSection
 }
 
 export type MutationPostCommentArgs = {
@@ -3599,6 +3611,17 @@ export type RemoveCollectionChapterMutation = {
   readonly __typename?: "Mutation"
 } & Pick<Mutation, "removeCollectionChapter">
 
+export type MoveCollectionChapterMutationVariables = Exact<{
+  chapterId: Scalars["UUID"]
+  section: CollectionSection
+  parentId: InputMaybe<Scalars["UUID"]>
+  indexInParent: Scalars["Int"]
+}>
+
+export type MoveCollectionChapterMutation = {
+  readonly __typename?: "Mutation"
+} & Pick<Mutation, "moveCollectionChapter">
+
 export type UpdateUserMutationVariables = Exact<{
   user: UserUpdate
 }>
@@ -4976,6 +4999,28 @@ export function useRemoveCollectionChapterMutation() {
     RemoveCollectionChapterMutation,
     RemoveCollectionChapterMutationVariables
   >(RemoveCollectionChapterDocument)
+}
+export const MoveCollectionChapterDocument = gql`
+  mutation MoveCollectionChapter(
+    $chapterId: UUID!
+    $section: CollectionSection!
+    $parentId: UUID
+    $indexInParent: Int!
+  ) {
+    moveCollectionChapter(
+      chapterId: $chapterId
+      section: $section
+      parentId: $parentId
+      indexInParent: $indexInParent
+    )
+  }
+`
+
+export function useMoveCollectionChapterMutation() {
+  return Urql.useMutation<
+    MoveCollectionChapterMutation,
+    MoveCollectionChapterMutationVariables
+  >(MoveCollectionChapterDocument)
 }
 export const UpdateUserDocument = gql`
   mutation updateUser($user: UserUpdate!) {

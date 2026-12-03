@@ -1428,6 +1428,11 @@ type Mutation {
 	Removes the provided chapter id from a TOC by setting its index to -1
 	"""
 	removeCollectionChapter(chapterId: UUID!): UUID!
+	"""
+	Moves a chapter to a new section or parent in its collection's TOC,
+	taking its subchapters with it. Also publishes an unassigned chapter.
+	"""
+	moveCollectionChapter(chapterId: UUID!, section: CollectionSection!, parentId: UUID, indexInParent: Int!): UUID!
 	upsertPage(page: NewPageInput!): String!
 	updateMenu(menu: MenuUpdate!): Menu!
 	"""
