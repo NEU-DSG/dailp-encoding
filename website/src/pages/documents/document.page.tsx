@@ -23,6 +23,7 @@ import { useUserId } from "src/auth"
 import { AudioPlayer, Breadcrumbs, Button, Link } from "src/components"
 import { BookmarkButton } from "src/components/bookmark-button/bookmark-button"
 import { IconTextButton } from "src/components/button/button"
+import { CollectionAuthGuard } from "src/components/collection-auth-guard/collection-auth-guard"
 import { CommentStateProvider } from "src/components/comment-panel/comment-state-context"
 import { CommentValueProvider } from "src/components/comment-section/edit-comment-feature"
 import { DocumentInfo } from "src/components/document-info/document-info"
@@ -102,13 +103,15 @@ const AnnotatedDocumentPage = (props: { id: string }) => {
   }
 
   return (
-    <Layout>
-      <Helmet title={doc?.title} />
-      <main className={css.annotatedDocument}>
-        <DocumentTitleHeader doc={doc} />
-        <TabSet doc={doc} />
-      </main>
-    </Layout>
+    <CollectionAuthGuard isHidden={false}>
+      <Layout>
+        <Helmet title={doc?.title} />
+        <main className={css.annotatedDocument}>
+          <DocumentTitleHeader doc={doc} />
+          <TabSet doc={doc} />
+        </main>
+      </Layout>
+    </CollectionAuthGuard>
   )
 }
 export const Page = AnnotatedDocumentPage
