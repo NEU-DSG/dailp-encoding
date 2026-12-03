@@ -31,6 +31,8 @@ locals {
   release_role_subjects = {
     plan   = "${local.release_config.github_oidc_subject_prefix}:ref:refs/heads/main"
     deploy = "${local.release_config.github_oidc_subject_prefix}:environment:${local.release_config.environment}"
+    website = "${local.release_config.github_oidc_subject_prefix}:environment:staging-website"
+
   }
 }
 
