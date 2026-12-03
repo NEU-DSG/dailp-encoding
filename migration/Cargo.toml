@@ -16,6 +16,10 @@ path = "src/migrate-to-xml.rs"
 name = "import-from-xml"
 path = "src/import-from-xml.rs"
 
+[[bin]]
+name = "dailp-migration-v2"
+path = "src/lib/main.rs"
+
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
