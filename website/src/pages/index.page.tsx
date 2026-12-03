@@ -3,9 +3,9 @@ import { Helmet } from "react-helmet"
 import { navigate } from "vite-plugin-ssr/client/router"
 import cwkwLogo from "src/assets/cwkw-logo.png"
 import { UserRole, useUserRole } from "src/auth"
-import CollectionCard from "src/components/collection-card"
-import HomepageHeader from "src/components/homepage-header"
-import StoryCard from "src/components/story-card"
+import CollectionCard from "src/components/collection-card/collection-card"
+import HomepageHeader from "src/components/homepage-header/homepage-header"
+import StoryCard from "src/components/story-card/story-card"
 import {
   cardGroup,
   fullWidth,

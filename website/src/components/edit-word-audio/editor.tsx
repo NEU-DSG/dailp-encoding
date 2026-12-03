@@ -1,7 +1,7 @@
 import { FormEvent, useState } from "react"
 import { useUserId } from "src/auth"
-import { AudioPlayer } from "../"
-import * as Dailp from "../../graphql/dailp"
+import { AudioPlayer } from "src/components"
+import * as Dailp from "src/graphql/dailp"
 
 type AudioTrack = Dailp.AudioSliceFieldsFragment
 

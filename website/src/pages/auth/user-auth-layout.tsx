@@ -1,5 +1,5 @@
 import cx from "classnames"
-import React, { ReactNode, useEffect, useState } from "react"
+import React, { ReactNode, useState } from "react"
 import { MdVisibility, MdVisibilityOff } from "react-icons/md/index"
 import {
   unstable_FormInput as FormInput,
@@ -8,17 +8,14 @@ import {
   unstable_FormSubmitButton as FormSubmit,
   unstable_FormStateReturn,
 } from "reakit"
-import { useCredentials, useUser } from "src/auth"
-import { Button, CleanButton, Link } from "src/components"
-import { AccountMenu } from "src/components/authenticated-users/account-menu"
-import { Environment, deploymentEnvironment } from "src/env"
+import { useCredentials } from "src/auth"
+import { Button, Link } from "src/components"
 import { centeredColumn } from "src/style/utils.css"
 import Layout from "../../layout"
 import {
   centeredHeader,
   loginButton,
   loginFormBox,
-  loginHeader,
   passwordInput,
   passwordVisibilityToggle,
   positionButton,
@@ -41,8 +38,6 @@ export const UserAuthPageTemplate = (props: {
     </Layout>
   )
 }
-
-
 
 /// User Auth page form components
 interface FormFieldsType {
