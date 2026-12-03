@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react"
 import { v4 } from "uuid"
 import { useUser } from "src/auth"
 import * as Dailp from "src/graphql/dailp"
-import { S3Uploader } from "src/utils/s3"
+import { S3Uploader, mediaBucket } from "src/utils/s3"
 import { DEFAULT_MAX_BYTES, ImageRejected, processImage } from "./process-image"
 import { classifyFile } from "./sniff-image-type"
 
@@ -71,7 +71,7 @@ export function useImageUpload({
 
         update(id, { status: "uploading" })
         const uploader = new S3Uploader(user)
-        const bucket = `dailp-${process.env["TF_STAGE"] || "dev"}-media-storage`
+        const bucket = mediaBucket()
         const { resourceUrl } = await uploader.uploadFile(processed.file, {
           bucket,
           keyPrefix: KEY_PREFIX,

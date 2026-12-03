@@ -4,6 +4,12 @@ import { fromCognitoIdentityPool } from "@aws-sdk/credential-provider-cognito-id
 import { CognitoUser } from "amazon-cognito-identity-js"
 import { v4 } from "uuid"
 
+/** Matches terraform/main.nix: an unset or "local" stage uses the dev bucket. */
+export function mediaBucket(): string {
+  const stage = process.env["TF_STAGE"]
+  return `dailp-${!stage || stage === "local" ? "dev" : stage}-media-storage`
+}
+
 interface S3UploadConfig {
   bucket: string
   keyPrefix: string
@@ -65,9 +71,8 @@ export class S3Uploader {
   async uploadContributorAudio(
     data: Blob
   ): Promise<{ resourceUrl: string; key: string }> {
-    const bucket = `dailp-${process.env["TF_STAGE"] || "dev"}-media-storage`
     return this.uploadFile(data, {
-      bucket,
+      bucket: mediaBucket(),
       keyPrefix: "user-uploaded-audio",
       contentType: "audio/wav", // or detect from blob
     })
@@ -76,9 +81,8 @@ export class S3Uploader {
   async uploadCollectionThumbnail(
     data: File
   ): Promise<{ resourceUrl: string; key: string }> {
-    const bucket = `dailp-${process.env["TF_STAGE"] || "dev"}-media-storage`
     return this.uploadFile(data, {
-      bucket,
+      bucket: mediaBucket(),
       keyPrefix: "user-uploaded-images/collection-thumbnails",
       contentType: data.type,
     })
