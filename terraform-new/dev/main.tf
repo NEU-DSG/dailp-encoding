@@ -16,6 +16,7 @@ module "dailp" {
   stage                 = "dev"
   nu_environment        = "development"
   app_domain            = "dev.dailp.northeastern.edu"
+  storage_name_prefix   = "dailp-dev"
   availability_zone     = "us-east-1a"
   app_subnet_ids        = ["subnet-0dev00000000001", "subnet-0dev00000000002", "subnet-0dev00000000003"]
   bastion_subnet_id     = "subnet-0dev00000000004"

@@ -36,6 +36,17 @@ variable "app_domain" {
   type        = string
 }
 
+variable "storage_name_prefix" {
+  description = <<-EOT
+    Prefix for the S3 buckets and the DynamoDB lock table. Explicit rather
+    than derived from `name_prefix` because the naming is not uniform
+    today: prod names its storage "dailp-prod-*" while its other
+    resources use the bare "dailp" prefix. Kept as-is until the naming
+    inconsistency is deliberately resolved.
+  EOT
+  type        = string
+}
+
 variable "availability_zone" {
   description = "Availability zone for the RDS instance."
   type        = string

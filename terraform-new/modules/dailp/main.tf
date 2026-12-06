@@ -10,9 +10,9 @@
 # user pool name, and the bastion key pair name.
 
 locals {
-  media_bucket_name     = "${var.name_prefix}-media-storage"
-  tf_state_bucket_name  = "${var.name_prefix}-terraform-state-bucket"
-  lock_table_name       = "${var.name_prefix}-terraform-state-locks"
+  media_bucket_name     = "${var.storage_name_prefix}-media-storage"
+  tf_state_bucket_name  = "${var.storage_name_prefix}-terraform-state-bucket"
+  lock_table_name       = "${var.storage_name_prefix}-terraform-state-locks"
   db_name               = "${var.name_prefix}-database"
   graphql_function_name = "${var.name_prefix}-graphql"
   access_logs_bucket    = "s3-server-access-logs-${var.aws_account_id}"
