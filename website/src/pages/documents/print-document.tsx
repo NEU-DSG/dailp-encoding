@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react"
 import { Helmet } from "react-helmet"
 import { CancelButton, EmptyDialog, SubmitButton } from "src/components"
-import { Dropdown } from "src/components/dialog"
+import { Dropdown } from "src/components/dialog/dialog"
 import * as Dailp from "src/graphql/dailp"
 import { useLocation } from "src/renderer/PageShell"
 import { fonts } from "src/style/constants"
-import { LevelOfDetail } from "src/types"
 import * as docCss from "./document.css"
 import * as css from "./print-document.css"
+import { LevelOfDetail } from "./types"
 
 export const printDocument = () => {
   document.fonts.ready.then(() => window.print())

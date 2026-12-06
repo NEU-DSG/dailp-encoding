@@ -1,8 +1,8 @@
 import React from "react"
 import { UserRole } from "src/auth"
-import { AuthGuard } from "src/components/auth-guard"
-import { EditableNavMenu } from "src/components/editable/EditNavMenu"
+import { AuthGuard } from "src/components/auth-guard/auth-guard"
 import Layout from "src/layout"
+import { EditableNavMenu } from "src/pages/admin/edit-nav-menu/edit-nav-menu"
 
 const EditMenuPage = () => {
   // dennis todo : change required role to admin

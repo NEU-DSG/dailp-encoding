@@ -1,5 +1,5 @@
 import { globalStyle, style } from "@vanilla-extract/css"
-import { wordGroup, wordGroupInline } from "src/segment.css"
+import { wordGroup, wordGroupInline } from "src/components/segment/segment.css"
 import {
   colors,
   fonts,

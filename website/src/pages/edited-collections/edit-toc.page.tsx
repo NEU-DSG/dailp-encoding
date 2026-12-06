@@ -1,10 +1,10 @@
 import React from "react"
 import { UserRole } from "src/auth"
 import { Link } from "src/components"
-import { AuthGuard } from "src/components/auth-guard"
-import { EditableToc } from "src/components/editable/toc/EditToc"
+import { AuthGuard } from "src/components/auth-guard/auth-guard"
 import * as Dailp from "src/graphql/dailp"
 import Layout from "src/layout"
+import { EditableToc } from "src/pages/edited-collections/edit-toc/edit-toc"
 import { useLocation, useRouteParams } from "src/renderer/PageShell"
 
 const EditTocPage = () => {

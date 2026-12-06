@@ -18,7 +18,7 @@ type CollectionContext = {
   setSelected: (chapters: Chapter[]) => void
 }
 
-const CollectionContext = createContext<CollectionContext | undefined>(
+export const CollectionContext = createContext<CollectionContext | undefined>(
   undefined
 )
 

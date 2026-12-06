@@ -1,15 +1,13 @@
 import { globalStyle, style } from "@vanilla-extract/css"
-import { flowRight } from "lodash-es"
 import { important, position } from "polished"
-import { button } from "src/components/button.css"
-import { rightButton } from "src/components/carousel.css"
+import { button } from "src/components/button/button.css"
 import {
   annotationSection,
   documentBlock,
   inlineBlock,
   wordGroup,
   wordGroupInline,
-} from "src/segment.css"
+} from "src/components/segment/segment.css"
 import {
   colors,
   fonts,

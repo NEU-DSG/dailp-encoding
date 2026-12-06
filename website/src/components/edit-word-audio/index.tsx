@@ -1,7 +1,7 @@
 import { ReactElement } from "react"
-import { WordAudio } from "src/word-panel"
-import { UserRole, useUserRole } from "../../auth"
-import * as Dailp from "../../graphql/dailp"
+import { UserRole, useUserRole } from "src/auth"
+import { WordAudio } from "src/components/word-panel/word-panel"
+import * as Dailp from "src/graphql/dailp"
 import {
   ContributorEditWordAudio,
   ContributorUnpublishedWordAudio,
