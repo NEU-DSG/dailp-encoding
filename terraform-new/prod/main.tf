@@ -1,79 +1,37 @@
 # Root module for the prod environment.
 #
 # Each environment is an independent root module with its own local state
-# file (terraform.tfstate). Resources are grouped by service into the sibling
-# files: data.tf, amplify.tf, apigateway.tf, cloudfront.tf, cognito.tf,
-# database.tf, dynamodb.tf, iam.tf, lambda.tf, s3.tf, security.tf, outputs.tf.
+# file (terraform.tfstate). All shared infrastructure lives in
+# ../modules/dailp, parameterized with this environment's values below.
 
 module "backups_bucket" {
   source     = "../modules/backups_bucket"
   env_prefix = "dailp-prod"
 }
 
-module "bastion_host" {
-  source = "github.com/cloudposse/terraform-aws-ec2-bastion-server?ref=v0.31.1"
+module "dailp" {
+  source = "../modules/dailp"
 
-  enabled       = true
-  namespace     = "dailp"
-  stage         = "prod"
-  name          = "bastion"
-  instance_type = "t4g.micro"
-
-  # Pinned literal, not a lookup: an ami change replaces the instance and
-  # wipes ~/.ssh/authorized_keys. See terraform/bastion-host.nix.
-  ami      = "ami-037d882b31eae26a2"
-  key_name = "dailp-dev-2024"
-
-  subnets = ["subnet-0prod000000004"]
-  vpc_id  = "vpc-0prod000000001"
-
-  # Don't create a new security group; reuse the ones set up for database access.
-  security_groups        = [aws_security_group.mongodb_access.id, aws_security_group.nixos_test.id]
-  security_group_enabled = false
-
-  # Both false and both stated explicitly: the module defaults
-  # assign_eip_address to true. The bastion is reached over SSM, not by IP.
-  assign_eip_address          = false
-  associate_public_ip_address = false
-
-  disable_api_termination       = true
-  root_block_device_volume_size = 30
-
-  tags = {
-    "nu:account-code"   = "0000000"
-    "nu:application"    = "dailp-app"
-    "nu:backups"        = "no"
-    "nu:creator"        = "sysna.trevino"
-    "nu:department"     = "library"
-    "nu:environment"    = "production"
-    "nu:function"       = "bastion"
-    "nu:index"          = "256150"
-    "nu:index-division" = "0000000"
-    "nu:notification"   = "n.trevino@northeastern.edu"
-    "nu:os"             = "linux"
-    "nu:owner"          = "dailp"
-    "nu:project"        = "dailp"
-  }
-}
-
-module "graphql_read_cors" {
-  source  = "mewa/apigateway-cors/aws"
-  version = "2.0.1"
-
-  api                     = aws_api_gateway_rest_api.functions_api.id
-  resource                = aws_api_gateway_resource.graphql_read.id
-  methods                 = ["POST", "GET"]
-  headers                 = ["*"]
-  discard_default_headers = true
-}
-
-module "graphql_write_cors" {
-  source  = "mewa/apigateway-cors/aws"
-  version = "2.0.1"
-
-  api                     = aws_api_gateway_rest_api.functions_api.id
-  resource                = aws_api_gateway_resource.graphql_write.id
-  methods                 = ["POST", "GET"]
-  headers                 = ["*"]
-  discard_default_headers = true
+  # prod resources use the bare "dailp" prefix, not "dailp-prod".
+  name_prefix    = "dailp"
+  stage          = "prod"
+  nu_environment = "production"
+  app_domain     = "dailp.northeastern.edu"
+  # ...but prod storage keeps the "dailp-prod" prefix.
+  storage_name_prefix   = "dailp-prod"
+  availability_zone     = "us-east-1c"
+  app_subnet_ids        = ["subnet-0prod000000001", "subnet-0prod000000002", "subnet-0prod000000003"]
+  bastion_subnet_id     = "subnet-0prod000000004"
+  vpc_id                = "vpc-0prod000000001"
+  aws_account_id        = "363539660090"
+  db_password           = "dummy-db-password-prod"
+  turnstile_site_key    = "dummy-turnstile-site-prod"
+  turnstile_secret_key  = "dummy-turnstile-secret-prod"
+  amplify_oauth_token   = "dummy-oauth-token-prod"
+  amplify_repository    = "https://github.com/dummy/dailp-encoding.git"
+  amplify_branch        = "release"
+  amplify_stage         = "PRODUCTION"
+  api_config_trigger    = "a2b68078caaed33886d582adca8dc37752ec7438"
+  api_functions_trigger = "e2fffe7eb8bc80eeea3dcc70176638379459cd14"
+  bastion_ami           = "ami-037d882b31eae26a2"
 }
