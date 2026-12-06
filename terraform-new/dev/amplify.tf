@@ -21,35 +21,35 @@ resource "aws_amplify_app" "dailp" {
     target = "${aws_api_gateway_stage.functions_api_stage.invoke_url}/graphql"
   }
 
-  description = "Digital Archive of Indigenous Language Persistence"
+  description          = "Digital Archive of Indigenous Language Persistence"
   iam_service_role_arn = aws_iam_role.amplify_role.arn
 
   lifecycle {
     prevent_destroy = false
   }
 
-  name = "dailp-dev"
+  name        = "dailp-dev"
   oauth_token = "dummy-oauth-token-dev"
-  repository = "https://github.com/dummy/dailp-encoding-dev.git"
+  repository  = "https://github.com/dummy/dailp-encoding-dev.git"
 }
 
 resource "aws_amplify_branch" "current_stage" {
-  app_id = aws_amplify_app.dailp.id
-  branch_name = "main"
-  description = "Primary Deployment Branch"
-  enable_auto_build = false
+  app_id                      = aws_amplify_app.dailp.id
+  branch_name                 = "main"
+  description                 = "Primary Deployment Branch"
+  enable_auto_build           = false
   enable_pull_request_preview = true
-  framework = "Web"
-  stage = "DEVELOPMENT"
+  framework                   = "Web"
+  stage                       = "DEVELOPMENT"
 }
 
 resource "aws_amplify_domain_association" "current_stage_domain" {
-  app_id = aws_amplify_app.dailp.id
+  app_id      = aws_amplify_app.dailp.id
   domain_name = "dev.dailp.northeastern.edu"
 
   sub_domain {
     branch_name = aws_amplify_branch.current_stage.branch_name
-    prefix = ""
+    prefix      = ""
   }
 
   wait_for_verification = false
