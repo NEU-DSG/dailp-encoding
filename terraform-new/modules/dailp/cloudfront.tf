@@ -42,7 +42,7 @@ resource "aws_cloudfront_distribution" "media_distribution" {
 }
 
 resource "aws_cloudfront_origin_access_control" "media_access_control" {
-  description                       = "Cloudfront DAILP media access"
+  description = "Cloudfront DAILP media access"
   # Tracks name_prefix, not the storage prefix: prod's OAC name has always
   # been "dailp-media-storage..." even though its bucket is
   # "dailp-prod-media-storage".
