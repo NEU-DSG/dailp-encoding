@@ -12,25 +12,19 @@ resource "aws_lambda_function" "graphql" {
     }
   }
 
-  filename = "/nix/store/c27m6rizga0pm58dnsfw7lkmv49f9fnq-dailp-functions/dailp-graphql.zip"
-
+  filename      = "/nix/store/c27m6rizga0pm58dnsfw7lkmv49f9fnq-dailp-functions/dailp-graphql.zip"
   function_name = "dailp-uat-graphql"
-
-  handler = "dailp-uat-graphql"
+  handler       = "dailp-uat-graphql"
 
   lifecycle {
     create_before_destroy = true
-
-    prevent_destroy = false
+    prevent_destroy       = false
   }
 
   memory_size = 512
-
-  publish = false
-
-  role = aws_iam_role.lambda_exec.arn
-
-  runtime = "provided.al2"
+  publish     = false
+  role        = aws_iam_role.lambda_exec.arn
+  runtime     = "provided.al2"
 
   tags = {
     "Name"              = "graphql-endpoint",
@@ -53,7 +47,6 @@ resource "aws_lambda_function" "graphql" {
     security_group_ids = [
       "${aws_security_group.mongodb_access.id}",
     ]
-
     subnet_ids = [
       "subnet-0uat00000000001",
       "subnet-0uat00000000002",
@@ -73,25 +66,19 @@ resource "aws_lambda_function" "outbound_turnstile" {
     }
   }
 
-  filename = "/nix/store/c27m6rizga0pm58dnsfw7lkmv49f9fnq-dailp-functions/dailp-outbound.zip"
-
+  filename      = "/nix/store/c27m6rizga0pm58dnsfw7lkmv49f9fnq-dailp-functions/dailp-outbound.zip"
   function_name = "dailp-uat-outbound-turnstile"
-
-  handler = "bootstrap"
+  handler       = "bootstrap"
 
   lifecycle {
     create_before_destroy = true
-
-    prevent_destroy = false
+    prevent_destroy       = false
   }
 
   memory_size = 128
-
-  publish = false
-
-  role = aws_iam_role.lambda_exec.arn
-
-  runtime = "provided.al2"
+  publish     = false
+  role        = aws_iam_role.lambda_exec.arn
+  runtime     = "provided.al2"
 
   tags = {
     "Name"              = "graphql-endpoint",
@@ -112,13 +99,9 @@ resource "aws_lambda_function" "outbound_turnstile" {
 }
 
 resource "aws_lambda_permission" "graphql" {
-  action = "lambda:InvokeFunction"
-
+  action        = "lambda:InvokeFunction"
   function_name = "dailp-uat-graphql"
-
-  principal = "apigateway.amazonaws.com"
-
-  source_arn = "${aws_api_gateway_rest_api.functions_api.execution_arn}/*/*"
-
-  statement_id = "AllowAPIGatewayInvoke"
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_api_gateway_rest_api.functions_api.execution_arn}/*/*"
+  statement_id  = "AllowAPIGatewayInvoke"
 }

@@ -1,49 +1,30 @@
 resource "aws_db_instance" "sql_database" {
-  allocated_storage = 32
-
+  allocated_storage           = 32
   allow_major_version_upgrade = false
-
-  apply_immediately = true
-
-  auto_minor_version_upgrade = true
-
-  availability_zone = "us-east-1a"
-
-  backup_retention_period = 14
-
-  backup_window = "07:00-07:59"
-
-  db_subnet_group_name = "dailp-dev-database"
-
-  engine = "postgres"
-
-  engine_version = "14"
-
-  final_snapshot_identifier = "dailp-dev-database-primary-final-snapshot"
-
-  identifier = "dailp-dev-database-primary"
-
-  instance_class = "db.t4g.medium"
+  apply_immediately           = true
+  auto_minor_version_upgrade  = true
+  availability_zone           = "us-east-1a"
+  backup_retention_period     = 14
+  backup_window               = "07:00-07:59"
+  db_subnet_group_name        = "dailp-dev-database"
+  engine                      = "postgres"
+  engine_version              = "14"
+  final_snapshot_identifier   = "dailp-dev-database-primary-final-snapshot"
+  identifier                  = "dailp-dev-database-primary"
+  instance_class              = "db.t4g.medium"
 
   lifecycle {
     create_before_destroy = true
   }
 
-  maintenance_window = "Tue:08:00-Tue:11:00"
-
+  maintenance_window    = "Tue:08:00-Tue:11:00"
   max_allocated_storage = 128
-
-  multi_az = false
-
-  password = "dummy-db-password-dev"
-
-  port = 5432
-
-  publicly_accessible = false
-
-  storage_encrypted = true
-
-  storage_type = "gp2"
+  multi_az              = false
+  password              = "dummy-db-password-dev"
+  port                  = 5432
+  publicly_accessible   = false
+  storage_encrypted     = true
+  storage_type          = "gp2"
 
   tags = {
     "Name"              = "DAILP-db",
@@ -62,7 +43,6 @@ resource "aws_db_instance" "sql_database" {
   }
 
   username = "dailp"
-
   vpc_security_group_ids = [
     "${aws_security_group.nixos_test.id}",
   ]
@@ -74,7 +54,6 @@ resource "aws_db_subnet_group" "sql_database" {
   }
 
   name = "dailp-dev-database"
-
   subnet_ids = [
     "subnet-0dev00000000001",
     "subnet-0dev00000000002",

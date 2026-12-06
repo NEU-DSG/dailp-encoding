@@ -7,8 +7,7 @@ resource "aws_s3_bucket" "media_storage" {
 }
 
 resource "aws_s3_bucket_acl" "media_storage" {
-  acl = "private"
-
+  acl    = "private"
   bucket = aws_s3_bucket.media_storage.id
 }
 
@@ -19,32 +18,26 @@ resource "aws_s3_bucket_cors_configuration" "media_storage_cors" {
     allowed_headers = [
       "*",
     ]
-
     allowed_methods = [
       "GET",
       "PUT",
       "POST",
     ]
-
     allowed_origins = [
       "*",
     ]
-
     max_age_seconds = 3600
   }
 }
 
 resource "aws_s3_bucket_logging" "media_storage_logging" {
-  bucket = aws_s3_bucket.media_storage.id
-
+  bucket        = aws_s3_bucket.media_storage.id
   target_bucket = "s3-server-access-logs-783177801354"
-
   target_prefix = "/dailp-uat-media-storage"
 }
 
 resource "aws_s3_bucket_policy" "media_storage_policy" {
   bucket = aws_s3_bucket.media_storage.id
-
   policy = data.aws_iam_policy_document.media_storage_policy_document.json
 }
 

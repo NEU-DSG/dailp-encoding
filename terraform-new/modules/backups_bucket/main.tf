@@ -22,8 +22,7 @@ resource "aws_s3_bucket" "backups" {
 
 # Should prevent bucket access from being publicly fetched
 resource "aws_s3_bucket_public_access_block" "backups" {
-  bucket = aws_s3_bucket.backups.id
-
+  bucket                  = aws_s3_bucket.backups.id
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
