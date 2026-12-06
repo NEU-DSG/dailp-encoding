@@ -1,61 +1,9 @@
 # Root module for the uat environment.
 #
-# Add resources for this environment below. Each environment is an
-# independent root module with its own local state file (terraform.tfstate).
-
-# Root resources referenced by the modules below.
-
-resource "aws_security_group" "mongodb_access" {
-  name        = "dailp-uat-mongodb-access"
-  description = "Access DAILP MongoDB servers"
-  vpc_id      = "vpc-0uat00000000001"
-
-  egress {
-    from_port        = 0
-    to_port          = 0
-    protocol         = "-1"
-    cidr_blocks      = ["0.0.0.0/0"]
-    ipv6_cidr_blocks = ["::/0"]
-    description      = "All egress"
-  }
-
-  lifecycle {
-    create_before_destroy = true
-  }
-}
-
-resource "aws_security_group" "nixos_test" {
-  name        = "dailp-uat-nixos-test"
-  description = "MongoDB on NixOS test"
-  vpc_id      = "vpc-0uat00000000001"
-
-  lifecycle {
-    create_before_destroy = true
-  }
-}
-
-resource "aws_api_gateway_rest_api" "functions_api" {
-  name        = "dailp-uat-api"
-  description = "DAILP API for GraphQL endpoints and REST endpoints"
-
-  lifecycle {
-    prevent_destroy = false
-  }
-}
-
-resource "aws_api_gateway_resource" "graphql_read" {
-  rest_api_id = aws_api_gateway_rest_api.functions_api.id
-  parent_id   = aws_api_gateway_rest_api.functions_api.root_resource_id
-  path_part   = "{proxy+}"
-}
-
-resource "aws_api_gateway_resource" "graphql_write" {
-  rest_api_id = aws_api_gateway_rest_api.functions_api.id
-  parent_id   = aws_api_gateway_rest_api.functions_api.root_resource_id
-  path_part   = "graphql-edit"
-}
-
-# Modules.
+# Each environment is an independent root module with its own local state
+# file (terraform.tfstate). Resources are grouped by service into the sibling
+# files: data.tf, amplify.tf, apigateway.tf, cloudfront.tf, cognito.tf,
+# database.tf, dynamodb.tf, iam.tf, lambda.tf, s3.tf, security.tf, outputs.tf.
 
 module "backups_bucket" {
   source     = "../modules/backups_bucket"
@@ -128,11 +76,4 @@ module "graphql_write_cors" {
   methods                 = ["POST", "GET"]
   headers                 = ["*"]
   discard_default_headers = true
-}
-
-# Outputs.
-
-output "backup_bucket_name" {
-  description = "Name of the S3 bucket used for backups."
-  value       = module.backups_bucket.bucket_name
 }
