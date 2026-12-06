@@ -78,6 +78,7 @@ variable "aws_account_id" {
 variable "db_password" {
   description = "Password for the RDS instance (also embedded in the Lambda DATABASE_URL)."
   type        = string
+  sensitive   = true
 }
 
 variable "turnstile_site_key" {
@@ -88,11 +89,13 @@ variable "turnstile_site_key" {
 variable "turnstile_secret_key" {
   description = "Cloudflare Turnstile secret key (backend)."
   type        = string
+  sensitive   = true
 }
 
 variable "amplify_oauth_token" {
   description = "GitHub OAuth token for the Amplify app."
   type        = string
+  sensitive   = true
 }
 
 variable "amplify_repository" {

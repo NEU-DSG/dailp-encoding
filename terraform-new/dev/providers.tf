@@ -7,7 +7,7 @@ provider "aws" {
       "nu:application"    = "dailp-app"
       "nu:creator"        = "sysna.trevino"
       "nu:department"     = "library"
-      "nu:environment"    = "development"
+      "nu:environment"    = local.nu_environment
       "nu:index"          = "256150"
       "nu:index-division" = "0000000"
       "nu:notification"   = "n.trevino@northeastern.edu"
