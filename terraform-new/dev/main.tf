@@ -1,81 +1,34 @@
 # Root module for the dev environment.
 #
-# Add resources for this environment below. Each environment is an
-# independent root module with its own local state file (terraform.tfstate).
-#
-# Resources are grouped by service into the sibling files: data.tf,
-# amplify.tf, apigateway.tf, cloudfront.tf, cognito.tf, database.tf,
-# dynamodb.tf, iam.tf, lambda.tf, s3.tf, security.tf, outputs.tf.
+# Each environment is an independent root module with its own local state
+# file (terraform.tfstate). All shared infrastructure lives in
+# ../modules/dailp, parameterized with this environment's values below.
 
 module "backups_bucket" {
   source     = "../modules/backups_bucket"
   env_prefix = "dailp-dev"
 }
 
-module "bastion_host" {
-  source = "github.com/cloudposse/terraform-aws-ec2-bastion-server?ref=v0.31.1"
+module "dailp" {
+  source = "../modules/dailp"
 
-  enabled       = true
-  namespace     = "dailp"
-  stage         = "dev"
-  name          = "bastion"
-  instance_type = "t4g.micro"
-
-  # Pinned literal, not a lookup: an ami change replaces the instance and
-  # wipes ~/.ssh/authorized_keys. See terraform/bastion-host.nix.
-  ami      = "ami-0c2fab8ab93985c9b"
-  key_name = "dailp-dev-2024"
-
-  subnets = ["subnet-0dev00000000004"]
-  vpc_id  = "vpc-0dev00000000001"
-
-  # Don't create a new security group; reuse the ones set up for database access.
-  security_groups        = [aws_security_group.mongodb_access.id, aws_security_group.nixos_test.id]
-  security_group_enabled = false
-
-  # Both false and both stated explicitly: the module defaults
-  # assign_eip_address to true. The bastion is reached over SSM, not by IP.
-  assign_eip_address          = false
-  associate_public_ip_address = false
-
-  disable_api_termination       = true
-  root_block_device_volume_size = 30
-
-  tags = {
-    "nu:account-code"   = "0000000"
-    "nu:application"    = "dailp-app"
-    "nu:backups"        = "no"
-    "nu:creator"        = "sysna.trevino"
-    "nu:department"     = "library"
-    "nu:environment"    = "development"
-    "nu:function"       = "bastion"
-    "nu:index"          = "256150"
-    "nu:index-division" = "0000000"
-    "nu:notification"   = "n.trevino@northeastern.edu"
-    "nu:os"             = "linux"
-    "nu:owner"          = "dailp"
-    "nu:project"        = "dailp"
-  }
-}
-
-module "graphql_read_cors" {
-  source  = "mewa/apigateway-cors/aws"
-  version = "2.0.1"
-
-  api                     = aws_api_gateway_rest_api.functions_api.id
-  resource                = aws_api_gateway_resource.graphql_read.id
-  methods                 = ["POST", "GET"]
-  headers                 = ["*"]
-  discard_default_headers = true
-}
-
-module "graphql_write_cors" {
-  source  = "mewa/apigateway-cors/aws"
-  version = "2.0.1"
-
-  api                     = aws_api_gateway_rest_api.functions_api.id
-  resource                = aws_api_gateway_resource.graphql_write.id
-  methods                 = ["POST", "GET"]
-  headers                 = ["*"]
-  discard_default_headers = true
+  name_prefix           = "dailp-dev"
+  stage                 = "dev"
+  nu_environment        = "development"
+  app_domain            = "dev.dailp.northeastern.edu"
+  availability_zone     = "us-east-1a"
+  app_subnet_ids        = ["subnet-0dev00000000001", "subnet-0dev00000000002", "subnet-0dev00000000003"]
+  bastion_subnet_id     = "subnet-0dev00000000004"
+  vpc_id                = "vpc-0dev00000000001"
+  aws_account_id        = "783177801354"
+  db_password           = "dummy-db-password-dev"
+  turnstile_site_key    = "dummy-turnstile-site-dev"
+  turnstile_secret_key  = "dummy-turnstile-secret-dev"
+  amplify_oauth_token   = "dummy-oauth-token-dev"
+  amplify_repository    = "https://github.com/dummy/dailp-encoding-dev.git"
+  amplify_branch        = "main"
+  amplify_stage         = "DEVELOPMENT"
+  api_config_trigger    = "6074ea7e348f9ec0619babb66669f9794804781c"
+  api_functions_trigger = "114725c7526b430e2d6b564262029a57cfd6ff4c"
+  bastion_ami           = "ami-0c2fab8ab93985c9b"
 }
