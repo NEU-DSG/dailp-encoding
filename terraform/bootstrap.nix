@@ -65,12 +65,10 @@ with lib; {
     };
   } else {};
 
-  config.terraform.backend.s3 = {
-      # access_key = config.provider.aws.profile;
-      bucket = config.setup.state.bucket;
-      key = "${if config.setup.stage == "uat" then "uat-" else ""}terraform.tfstate";
-      region = config.provider.aws.region;
-      dynamodb_table = config.setup.state.table;
-      encrypt = true;
-    };
+  # Local backend: state is kept as a file next to the working directory.
+  # The S3 backend config that used to live here is replaced by this; the
+  # stage prefix convention is preserved in the file name.
+  config.terraform.backend.local = {
+    path = "${if config.setup.stage == "uat" then "uat-" else ""}terraform.tfstate";
+  };
 }
