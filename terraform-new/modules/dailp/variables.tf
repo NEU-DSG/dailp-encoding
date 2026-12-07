@@ -118,16 +118,6 @@ variable "amplify_stage" {
   }
 }
 
-variable "api_config_trigger" {
-  description = "Deployment trigger hash for the API config artifact."
-  type        = string
-}
-
-variable "api_functions_trigger" {
-  description = "Deployment trigger hash for the API functions artifact."
-  type        = string
-}
-
 variable "bastion_ami" {
   description = <<-EOT
     Pinned bastion AMI. Not a lookup: an AMI change replaces the instance

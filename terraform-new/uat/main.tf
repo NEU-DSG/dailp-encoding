@@ -14,24 +14,22 @@ module "backups_bucket" {
 module "dailp" {
   source = "../modules/dailp"
 
-  name_prefix           = local.name_prefix
-  stage                 = var.stage
-  nu_environment        = local.nu_environment
-  app_domain            = local.app_domain
-  storage_name_prefix   = local.storage_name_prefix
-  availability_zone     = var.availability_zone
-  app_subnet_ids        = var.app_subnet_ids
-  bastion_subnet_id     = var.bastion_subnet_id
-  vpc_id                = var.vpc_id
-  aws_account_id        = local.aws_account_id
-  db_password           = var.db_password
-  turnstile_site_key    = var.turnstile_site_key
-  turnstile_secret_key  = var.turnstile_secret_key
-  amplify_oauth_token   = var.amplify_oauth_token
-  amplify_repository    = var.amplify_repository
-  amplify_branch        = local.amplify_branch
-  amplify_stage         = local.amplify_stage
-  api_config_trigger    = local.api_config_trigger
-  api_functions_trigger = local.api_functions_trigger
-  bastion_ami           = local.bastion_ami
+  name_prefix          = local.name_prefix
+  stage                = var.stage
+  nu_environment       = local.nu_environment
+  app_domain           = local.app_domain
+  storage_name_prefix  = local.storage_name_prefix
+  availability_zone    = var.availability_zone
+  app_subnet_ids       = var.app_subnet_ids
+  bastion_subnet_id    = var.bastion_subnet_id
+  vpc_id               = var.vpc_id
+  aws_account_id       = local.aws_account_id
+  db_password          = var.db_password
+  turnstile_site_key   = var.turnstile_site_key
+  turnstile_secret_key = var.turnstile_secret_key
+  amplify_oauth_token  = var.amplify_oauth_token
+  amplify_repository   = var.amplify_repository
+  amplify_branch       = local.amplify_branch
+  amplify_stage        = local.amplify_stage
+  bastion_ami          = local.bastion_ami
 }

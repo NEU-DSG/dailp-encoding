@@ -9,8 +9,8 @@ locals {
   env_prefix          = "dailp-${var.stage}"
 
   nu_environment = {
-    dev = "development"
-    uat = "staging"
+    dev  = "development"
+    uat  = "staging"
     prod = "production"
   }[var.stage]
 
@@ -30,22 +30,4 @@ locals {
   # ~/.ssh/authorized_keys, so this is deliberately a literal, not a lookup
   # (see terraform/bastion-host.nix for the full history).
   bastion_ami = "ami-037d882b31eae26a2"
-
-  # ---------------------------------------------------------------------
-  # TODO(migration): THESE TWO HASHES ARE FROZEN LITERALS AND NOTHING
-  # RECOMPUTES THEM. They were SHA1 digests computed by terranix at
-  # nix-eval time (terraform/functions-base.nix) over the functions config
-  # and the rendered aws_lambda_function resources, and they feed the
-  # triggers map of aws_api_gateway_deployment -- the cache-buster that
-  # forces the API deployment to be replaced (and the stage to re-point)
-  # whenever the lambda package or its config changes. In the old pipeline
-  # a rebuilt Rust lambda produced a new nix store path, which changed
-  # these hashes automatically. Here they are pinned: bumping the lambda
-  # package path in modules/dailp/lambda.tf updates the Lambda but will
-  # NOT redeploy the API. Revisit and derive them instead (e.g. filemd5 of
-  # the pinned zip, or the path string itself) rather than carrying dead
-  # literals around.
-  # ---------------------------------------------------------------------
-  api_config_trigger    = "a2b68078caaed33886d582adca8dc37752ec7438"
-  api_functions_trigger = "e2fffe7eb8bc80eeea3dcc70176638379459cd14"
 }

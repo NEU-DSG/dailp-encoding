@@ -21,10 +21,22 @@ resource "aws_api_gateway_deployment" "functions_api" {
 
   rest_api_id = aws_api_gateway_rest_api.functions_api.id
 
+  # Cache-busters, derived at plan time. The old pipeline computed these as
+  # SHA1s at nix-eval time (terraform/functions-base.nix); the frozen
+  # literals they were transcribed from are gone. Any change to the pinned
+  # lambda package, the lambda config (DB URL, secrets), or the gateway
+  # integrations forces a new deployment here, which re-points the stage.
   triggers = {
-    "config"               = "${var.api_config_trigger}",
-    "functions"            = "${var.api_functions_trigger}",
-    "gateway_integrations" = "86c4d2633119b0733a24322a54254e39d27a84cc"
+    "functions" = sha256(jsonencode([
+      aws_lambda_function.graphql.filename,
+      aws_lambda_function.graphql.environment,
+      aws_lambda_function.outbound_turnstile.filename,
+      aws_lambda_function.outbound_turnstile.environment,
+    ]))
+    "gateway_integrations" = sha256(jsonencode([
+      aws_api_gateway_integration.graphql_read.uri,
+      aws_api_gateway_integration.graphql_write.uri,
+    ]))
   }
 }
 

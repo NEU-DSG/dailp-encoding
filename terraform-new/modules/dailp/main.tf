@@ -16,6 +16,11 @@ locals {
   db_name               = "${var.name_prefix}-database"
   graphql_function_name = "${var.name_prefix}-graphql"
   access_logs_bucket    = "s3-server-access-logs-${var.aws_account_id}"
+
+  # Nix store path of the dailp-functions package (flake.nix dailpFunctions);
+  # identical in every environment. Bumping it updates the lambdas AND forces
+  # an API redeploy via the derived triggers in apigateway.tf.
+  lambda_package_path = "/nix/store/c27m6rizga0pm58dnsfw7lkmv49f9fnq-dailp-functions"
 }
 
 module "bastion_host" {
