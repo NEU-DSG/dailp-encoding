@@ -424,6 +424,12 @@
 
         packages.default = terraformConfig;
 
+        # Expose the lambda package on its own so its nix store path can be
+        # queried (e.g. by plan-new.sh) without building the whole terranix
+        # config. terraform uploads the zip from this path, so it must be
+        # built before terraform runs.
+        packages.dailp-functions = dailpFunctions;
+
         apps.migrate-data = inputs.utils.lib.mkApp {
           drv = hostPackage;
           exePath = "/bin/dailp-migration";

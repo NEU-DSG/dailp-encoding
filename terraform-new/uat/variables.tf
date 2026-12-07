@@ -62,3 +62,12 @@ variable "amplify_oauth_token" {
   type        = string
   sensitive   = true
 }
+
+variable "lambda_package_path" {
+  description = <<-EOT
+    Nix store path of the dailp-functions lambda package. Computed by nix
+    (the dailpFunctions derivation in flake.nix) and supplied via
+    TF_VAR_lambda_package_path -- see plan-new.sh.
+  EOT
+  type        = string
+}

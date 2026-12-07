@@ -125,3 +125,12 @@ variable "bastion_ami" {
   EOT
   type        = string
 }
+
+variable "lambda_package_path" {
+  description = <<-EOT
+    Nix store path of the dailp-functions lambda package (the dailpFunctions
+    derivation in flake.nix). Supplied by the root module so the path is
+    computed by nix rather than hardcoded here.
+  EOT
+  type        = string
+}

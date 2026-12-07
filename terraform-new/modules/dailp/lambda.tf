@@ -12,7 +12,7 @@ resource "aws_lambda_function" "graphql" {
     }
   }
 
-  filename      = "${local.lambda_package_path}/dailp-graphql.zip"
+  filename      = "${var.lambda_package_path}/dailp-graphql.zip"
   function_name = local.graphql_function_name
   handler       = local.graphql_function_name
 
@@ -62,7 +62,7 @@ resource "aws_lambda_function" "outbound_turnstile" {
     }
   }
 
-  filename      = "${local.lambda_package_path}/dailp-outbound.zip"
+  filename      = "${var.lambda_package_path}/dailp-outbound.zip"
   function_name = "${var.name_prefix}-outbound-turnstile"
   handler       = "bootstrap"
 

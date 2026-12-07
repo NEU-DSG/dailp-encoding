@@ -32,4 +32,5 @@ module "dailp" {
   amplify_branch       = local.amplify_branch
   amplify_stage        = local.amplify_stage
   bastion_ami          = local.bastion_ami
+  lambda_package_path  = var.lambda_package_path
 }
