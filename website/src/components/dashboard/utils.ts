@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { useUser } from "src/auth"
 import { S3Uploader } from "src/utils/s3"
 
@@ -61,37 +60,26 @@ export function isHttpUrl(value: string): boolean {
 //   }
 // }
 
-export type AvatarUploadState = "ready" | "uploading" | "error"
-
 /**
  * Puts avatar images in S3. Never touches the user's profile:
  * the profile form decides which URL gets saved.
  */
 export function useAvatarStorage() {
   const { user } = useUser()
-  const [uploadState, setUploadState] = useState<AvatarUploadState>("ready")
   const username = user?.getUsername() ?? null
 
-  /** Uploads the file, returning its public URL and S3 key, or null on failure. */
-  async function upload(
-    file: File
-  ): Promise<{ url: string; key: string } | null> {
-    if (!user || !username) {
-      setUploadState("error")
-      return null
-    }
-    setUploadState("uploading")
+  /** Uploads the file, returning its public URL, or null on failure. */
+  async function upload(file: File): Promise<string | null> {
+    if (!user || !username) return null
     try {
-      const { resourceUrl, key } = await new S3Uploader(user).uploadFile(file, {
+      const { resourceUrl } = await new S3Uploader(user).uploadFile(file, {
         bucket: mediaBucket(),
         keyPrefix: `${AVATAR_KEY_PREFIX}/${username}`,
         contentType: file.type,
       })
-      setUploadState("ready")
-      return { url: withProtocol(resourceUrl), key }
+      return withProtocol(resourceUrl)
     } catch (error) {
       console.error("Avatar upload failed", error)
-      setUploadState("error")
       return null
     }
   }
@@ -109,14 +97,8 @@ export function useAvatarStorage() {
   //   )
   // }
 
-  function clearError() {
-    setUploadState((s) => (s === "error" ? "ready" : s))
-  }
-
   return {
     upload,
-    uploadState,
-    clearError,
     // remove,
     // username,
   }

@@ -9,7 +9,7 @@ import "react-calendar/dist/Calendar.css"
 import "react-date-picker/dist/DatePicker.css"
 import { HiPencilAlt } from "react-icons/hi/index"
 import { IoCheckmarkSharp } from "react-icons/io5/index"
-import { MdFileUpload, MdLink, MdUploadFile } from "react-icons/md/index"
+import { MdLink, MdUploadFile } from "react-icons/md/index"
 import {
   Dialog,
   DialogBackdrop,
@@ -30,9 +30,7 @@ import { ALLOWED_AVATAR_TYPES, MAX_AVATAR_BYTES, isHttpUrl } from "./utils"
 
 /** Edit button in view mode; Cancel and Save buttons in edit mode. */
 export const EditButton = () => {
-  const { form, isEditing, startEditing, cancelEditing, avatarUploadState } =
-    useForm()
-  const busy = avatarUploadState === "uploading" || form.submitting
+  const { form, isEditing, startEditing, cancelEditing } = useForm()
 
   return (
     <Form {...form} className={css.form}>
@@ -53,7 +51,6 @@ export const EditButton = () => {
             icon={<IoCheckmarkSharp />}
             className={css.editPanelButton}
             as={FormSubmitButton}
-            disabled={busy}
           >
             {form.submitting ? "Saving..." : "Save"}
           </IconTextButton>
@@ -76,60 +73,48 @@ export const EditButton = () => {
  * the new avatar in the form; nothing reaches the profile until Save.
  */
 const AvatarEditor = () => {
-  const {
-    form,
-    setAvatarUrl,
-    uploadAvatar,
-    avatarUploadState,
-    clearAvatarUploadError,
-  } = useForm()
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const { form, setAvatarUrl, avatarFile, setAvatarFile } = useForm()
+  const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const pasteUrlButton = useRef<HTMLButtonElement>(null)
   const urlDialog = useDialogState()
   const { avatarUrl, displayName } = form.values.user
+  const previewUrl = filePreviewUrl ?? avatarUrl
 
-  const clearSelectedFile = () => {
-    setSelectedFile(null)
-    // Reset the input so choosing the same file again still fires onChange.
-    if (fileInput.current) fileInput.current.value = ""
-  }
+  useEffect(() => {
+    if (!avatarFile) {
+      setFilePreviewUrl(null)
+      return
+    }
+    const url = URL.createObjectURL(avatarFile)
+    setFilePreviewUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [avatarFile])
 
   const handleFileSelect = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
+    // Reset the input so choosing the same file again still fires onChange.
+    event.target.value = ""
     if (!file) return
 
     if (!ALLOWED_AVATAR_TYPES.includes(file.type.toLowerCase())) {
       alert("Invalid file type. Supported: jpg, png, gif, webp")
-      clearSelectedFile()
       return
     }
     if (file.size > MAX_AVATAR_BYTES) {
-      alert("File too large (max 5MB)")
-      clearSelectedFile()
+      alert(`File too large (max ${MAX_AVATAR_BYTES / (1024 * 1024)}MB)`)
       return
     }
 
-    clearAvatarUploadError()
-    setSelectedFile(file)
-  }
-
-  const handleUpload = async () => {
-    if (!selectedFile) return
-    if (await uploadAvatar(selectedFile)) clearSelectedFile()
-  }
-
-  const handleUrlConfirm = (url: string) => {
-    setAvatarUrl(url)
-    clearSelectedFile()
+    setAvatarFile(file)
   }
 
   return (
     <>
       <div className={css.avatarContainer}>
-        {avatarUrl ? (
+        {previewUrl ? (
           <img
-            src={avatarUrl}
+            src={previewUrl}
             alt={`${displayName}'s profile`}
             className={css.avatar}
           />
@@ -151,57 +136,29 @@ const AvatarEditor = () => {
           hidden
         />
 
-        <div className={css.uploadSection}>
-          <div className={css.avatarButtons}>
-            <IconTextButton
-              ref={pasteUrlButton}
-              className={css.chooseFileButton}
-              icon={<MdLink />}
-              onClick={urlDialog.show}
-            >
-              Paste URL
-            </IconTextButton>
-            <IconTextButton
-              className={css.chooseFileButton}
-              icon={<MdUploadFile />}
-              onClick={() => fileInput.current?.click()}
-            >
-              Select File
-            </IconTextButton>
-          </div>
-
-          {selectedFile && (
-            <div className={css.uploadPreview}>
-              <span className={css.fileName}>{selectedFile.name}</span>
-              <IconTextButton
-                className={css.editPanelButton}
-                icon={<MdFileUpload />}
-                onClick={handleUpload}
-                disabled={avatarUploadState === "uploading"}
-              >
-                {avatarUploadState === "uploading" ? "Uploading..." : "Upload"}
-              </IconTextButton>
-            </div>
-          )}
-
-          {avatarUploadState === "error" && (
-            <div className={css.uploadError} role="alert">
-              Upload failed.{" "}
-              <button
-                onClick={clearAvatarUploadError}
-                className={css.retryButton}
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
+        <div className={css.avatarButtons}>
+          <IconTextButton
+            ref={pasteUrlButton}
+            className={css.chooseFileButton}
+            icon={<MdLink />}
+            onClick={urlDialog.show}
+          >
+            Paste URL
+          </IconTextButton>
+          <IconTextButton
+            className={css.chooseFileButton}
+            icon={<MdUploadFile />}
+            onClick={() => fileInput.current?.click()}
+          >
+            Select File
+          </IconTextButton>
         </div>
       </div>
 
       <AvatarUrlDialog
         dialog={urlDialog}
         returnFocusTo={pasteUrlButton}
-        onConfirm={handleUrlConfirm}
+        onConfirm={setAvatarUrl}
       />
     </>
   )

@@ -244,44 +244,12 @@ export const formLabelInline = style({
 })
 
 // Upload Avatar Section
-export const uploadSection = style({
-  display: "flex",
-  flexDirection: "column",
-  gap: vspace.small,
-})
-
-export const uploadPreview = style({
-  display: "flex",
-  alignItems: "center",
-  gap: hspace.small,
-  padding: space.small,
-  borderRadius: radii.small,
-})
-
-export const fileName = style({
-  fontSize: "1rem",
-  color: colors.primary,
-  flex: 1,
-  textOverflow: "ellipsis",
-  overflow: "hidden",
-  whiteSpace: "nowrap",
-})
-
 export const uploadError = style({
   padding: space.small,
   backgroundColor: colors.secondaryContrast,
   border: `${thickness.thin} solid ${colors.secondaryContrast}`,
   borderRadius: radii.small,
   color: colors.secondary,
-  fontSize: "1rem",
-})
-
-export const retryButton = style({
-  background: "none",
-  border: "none",
-  color: colors.secondary,
-  textDecoration: "underline",
-  cursor: "pointer",
   fontSize: "1rem",
 })
 
