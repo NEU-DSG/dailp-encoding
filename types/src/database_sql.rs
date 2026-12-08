@@ -63,6 +63,19 @@ fn folder_name_clash(name: &str) -> Error {
     )
 }
 
+/// The path label for a folder called `name`. A name with no letters or digits
+/// has an empty slug, which would give a top-level folder the empty path: an
+/// ancestor of every folder.
+fn folder_slug(name: &str) -> Result<PgLTree> {
+    let slug = crate::slugify_ltree(name);
+    if slug.is_empty() {
+        return Err(anyhow::anyhow!(
+            "A folder name needs at least one letter or number."
+        ));
+    }
+    Ok(PgLTree::from_str(&slug)?)
+}
+
 /// The image equivalent of [`folder_name_clash`], for `images_live_child_name`
 /// and `images_live_root_name`. Filenames are compared exactly, so there is no
 /// slug caveat.
@@ -827,6 +840,7 @@ impl Database {
     /// the parent's path plus this folder's slug, built in SQL so the path and
     /// `parent_id` are always written together.
     pub async fn insert_folder(&self, parent_id: Option<Uuid>, name: &str) -> Result<Folder> {
+        let slug = folder_slug(name)?;
         if !self.folder_is_live(parent_id).await? {
             return Err(folder_in_trash());
         }
@@ -837,8 +851,6 @@ impl Database {
         {
             return Err(folder_name_clash(name));
         }
-        // Parsing here rejects a bad label before it reaches Postgres.
-        let slug = PgLTree::from_str(&crate::slugify_ltree(name))?;
         Ok(
             query_file_as!(Folder, "queries/insert_folder.sql", parent_id, name, slug)
                 .fetch_one(&self.client)
@@ -849,6 +861,7 @@ impl Database {
     /// Rename a folder. The folder's own path label changes with it, so every
     /// descendant's path is rebuilt on the new prefix in the same statement.
     pub async fn rename_folder(&self, id: Uuid, name: &str) -> Result<Folder> {
+        let slug = folder_slug(name)?;
         let folder = self
             .folder_by_id(id)
             .await?
@@ -860,7 +873,6 @@ impl Database {
         {
             return Err(folder_name_clash(name));
         }
-        let slug = PgLTree::from_str(&crate::slugify_ltree(name))?;
         Ok(
             query_file_as!(Folder, "queries/rename_folder.sql", id, name, slug)
                 .fetch_one(&self.client)

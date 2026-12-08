@@ -22,6 +22,10 @@ This is the same split `collection_chapter` uses between `title` and `chapter_pa
 One consequence worth knowing: two different names that slugify to the same label (`Partner Logos` and `Partner-Logos`) produce the same path and therefore collide.
 That keeps paths unambiguous, but it means a uniqueness error can be reported for names that do not look identical.
 
+A name with no letters or digits (`!!!`) slugifies to an empty label, so it is rejected.
+A top-level folder would otherwise get the empty path, which is the library root and, to ltree, an ancestor of every folder: deleting it would delete the whole library.
+The `folders_path_check` constraint (`nlevel(path) > 0`) backs this up in the database.
+
 `path` is how a folder is addressed from outside the database - the `folderContents` and `folderBreadcrumbs` GraphQL queries both take a path rather than an id, so the library root can be requested explicitly (as the empty string) instead of as a missing id.
 
 ## `path` and `parent_id` describe the same tree

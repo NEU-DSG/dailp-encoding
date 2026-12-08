@@ -5,8 +5,9 @@ create table folders (
   id          autouuid primary key,
   name        text not null,
   parent_id   uuid references folders (id),
-  -- Slugified full path from the root, e.g. `partners.logos`. 
-  path        ltree not null,
+  -- Slugified full path from the root, e.g. `partners.logos`. Never empty: the
+  -- empty path is the library root, and `<@` treats it as every folder's ancestor.
+  path        ltree not null check (nlevel(path) > 0),
   created_at  timestamp not null default now(),
   deleted_at  timestamp
 );
