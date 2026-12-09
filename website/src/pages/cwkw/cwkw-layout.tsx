@@ -3,6 +3,7 @@ import "normalize.css"
 import React from "react"
 import { Helmet } from "react-helmet"
 import { CreativeCommonsBy, Link } from "src/components"
+import { LoginHeaderButton } from "src/components/authenticated-users/account-menu"
 import Sidebar, { MobileSidebar } from "src/components/sidebar"
 import { useMediaQuery } from "src/custom-hooks"
 import { HeaderPrefDrawer } from "src/mode"
@@ -11,7 +12,6 @@ import { useRouteParams } from "src/renderer/PageShell"
 import { collectionRoute } from "src/routes"
 import { colors, mediaQueries } from "src/style/constants"
 import "src/style/global.css"
-import { LoginHeaderButton } from "../auth/user-auth-layout"
 import { useDialog } from "../edited-collections/edited-collection-context"
 import CWKWBanner from "./assets/cwkw-banner.svg"
 import MobileCWKWBanner from "./assets/mobile-cwkw-banner.svg"
@@ -99,7 +99,7 @@ const CWKWLayout: React.FC = ({ children }) => {
                 { name: "Naomi Trevino" },
                 { name: "Jeffrey Bourns" },
                 { name: "Oleta Pritchett" },
-                { name: "Tyler Hodges" },
+                { name: "Tyler Hodge" },
                 { name: "John Chewey" },
                 { name: "Shelby Snead", link: "https://snead.xyz" },
                 { name: "Chan Mi Oh", link: "https://chanmioh.github.io" },

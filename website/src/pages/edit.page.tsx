@@ -129,7 +129,7 @@ const NewPage = () => {
       sanitizeReport.removedAttrs.length > 0)
 
   return (
-    <AuthGuard requiredRole={UserRole.Editor}>
+    <AuthGuard requiredRoles={[UserRole.Editor]}>
       <Layout>
         <main>
           <h1>
