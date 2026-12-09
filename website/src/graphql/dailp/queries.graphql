@@ -100,6 +100,10 @@ query DocumentContents(
   }
 }
 
+query IiifSourceForDocumentMetadata($documentId: UUID!) {
+  iiifSourceForDocumentMetadata(documentId: $documentId)
+}
+
 fragment AudioSliceFields on AudioSlice {
   sliceId
   index # if this is used as a caching key, we will have performance issues
@@ -108,6 +112,7 @@ fragment AudioSliceFields on AudioSlice {
   endTime
   includeInEditedCollection
   recordedBy {
+    id
     displayName
   }
   recordedAt {
@@ -219,6 +224,10 @@ fragment FormFields on AnnotatedForm {
   commentary
   ingestedAudioTrack {
     ...AudioSliceFields
+    recordedBy {
+      id
+      displayName
+    }
   }
   editedAudio {
     ...AudioSliceFields
@@ -310,10 +319,23 @@ query WordSearch($query: String!) {
     romanizedSource(system: LEARNER)
     englishGloss
     index
+    position {
+      index
+      pageNumber
+    }
     document {
+      title
       id
       slug
       isReference
+      collection {
+        name
+      }
+      editedCollection {
+        id
+        title
+        isHidden
+      }
     }
   }
 }
@@ -587,6 +609,12 @@ mutation CurateWordAudio($input: CurateWordAudioInput!) {
   curateWordAudio(input: $input) {
     # ...FormFields
     id
+    editedAudio {
+      ...AudioSliceFields
+    }
+    ingestedAudioTrack {
+      ...AudioSliceFields
+    }
     userContributedAudio {
       ...AudioSliceFields
       recordedBy {

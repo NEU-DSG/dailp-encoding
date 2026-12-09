@@ -545,6 +545,29 @@ impl Database {
         Ok((collection.slug).to_string())
     }
 
+    /// Fills in the `description`/`thumbnail_url` columns [`Self::upsert_collection`]'s
+    /// query leaves untouched, as an additive follow-up call rather than a change to that
+    /// query (which would also affect its existing Sheets-import caller). `None` leaves
+    /// the existing column value alone rather than clearing it. Used by the XML-backup
+    /// importer, which can recover a collection's description (but not its
+    /// `thumbnail_url`) from the exported bundle -- see `migration/import-from-xml.md`.
+    pub async fn set_edited_collection_metadata(
+        &self,
+        slug: &str,
+        description: Option<&str>,
+        thumbnail_url: Option<&str>,
+    ) -> Result<()> {
+        query_file!(
+            "queries/set_edited_collection_metadata.sql",
+            slug,
+            description,
+            thumbnail_url
+        )
+        .execute(&self.client)
+        .await?;
+        Ok(())
+    }
+
     pub async fn insert_all_chapters(
         &self,
         chapters: Vec<raw::CollectionChapter>,
@@ -696,6 +719,7 @@ impl Database {
         let results = query_file_as!(BasicWord, "queries/search_words_any_field.sql", like_query)
             .fetch_all(&self.client)
             .await?;
+
         Ok(results.into_iter().map(Into::into).collect())
     }
 
@@ -1527,6 +1551,27 @@ impl Database {
             document.id
         );
         Ok(document.id)
+    }
+
+    pub async fn iiif_source_for_document_metadata(
+        &self,
+        document_id: Uuid,
+    ) -> Result<Option<String>> {
+        let row = query_file!(
+            "queries/get_iiif_source_for_document_metadata.sql",
+            document_id
+        )
+        .fetch_optional(&self.client)
+        .await?;
+
+        Ok(row.map(|r| {
+            // transform row into url
+            format!(
+                "{}/{}/info.json",
+                r.base_url,
+                r.iiif_oid.unwrap_or_default()
+            )
+        }))
     }
 
     pub async fn update_paragraph(
@@ -2487,6 +2532,17 @@ impl Database {
         Ok(
             query_file_scalar!("queries/document_group_id_by_slug.sql", slug)
                 .fetch_optional(&self.client)
+                .await?,
+        )
+    }
+
+    /// Every document's `short_name` in a given `document_group`. Used by the XML-backup
+    /// importer's pre-flight collision scan and post-import row-count sanity check --
+    /// nothing else needed "documents in this group."
+    pub async fn document_short_names_in_group(&self, group_id: Uuid) -> Result<Vec<String>> {
+        Ok(
+            query_file_scalar!("queries/document_short_names_in_group.sql", group_id)
+                .fetch_all(&self.client)
                 .await?,
         )
     }
@@ -3628,6 +3684,41 @@ impl Loader<EditedCollectionDetails> for Database {
 }
 
 #[async_trait::async_trait]
+impl Loader<EditedCollectionForDocument> for Database {
+    type Value = EditedCollection;
+    type Error = Arc<sqlx::Error>;
+
+    async fn load(
+        &self,
+        keys: &[EditedCollectionForDocument],
+    ) -> Result<HashMap<EditedCollectionForDocument, Self::Value>, Self::Error> {
+        let doc_ids: Vec<Uuid> = keys.iter().map(|k| k.0).collect();
+        let items = query_file!("queries/collection_by_document_id.sql", &doc_ids)
+            .fetch_all(&self.client)
+            .await
+            .map_err(Arc::new)?;
+
+        Ok(items
+            .into_iter()
+            .map(|row| {
+                (
+                    EditedCollectionForDocument(row.document_id),
+                    EditedCollection {
+                        id: row.id,
+                        title: row.title,
+                        wordpress_menu_id: row.wordpress_menu_id,
+                        description: row.description,
+                        slug: row.slug,
+                        thumbnail_url: row.thumbnail_url,
+                        is_hidden: row.is_hidden,
+                    },
+                )
+            })
+            .collect())
+    }
+}
+
+#[async_trait::async_trait]
 impl Loader<KeywordsForDocument> for Database {
     type Value = Vec<Keyword>;
     type Error = Arc<sqlx::Error>;
@@ -3837,6 +3928,9 @@ pub struct SpatialCoverageForDocument(pub Uuid);
 
 #[derive(Debug, Clone, Copy, Hash, Eq, PartialEq)]
 pub struct CreatorsForDocument(pub Uuid);
+
+#[derive(Debug, Clone, Copy, Hash, Eq, PartialEq)]
+pub struct EditedCollectionForDocument(pub Uuid);
 
 /// One particular morpheme and all the known words that contain that exact morpheme.
 #[derive(async_graphql::SimpleObject)]
