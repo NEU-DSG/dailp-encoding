@@ -85,6 +85,7 @@ export type AnnotatedDoc = {
    * same as the ingested audio track, if one is available.
    */
   readonly editedAudio: ReadonlyArray<AudioSlice>
+  readonly editedCollection: Maybe<EditedCollection>
   readonly formCount: Scalars["Int"]
   /** The format of the original artifact */
   readonly format: Maybe<Format>
@@ -1250,6 +1251,8 @@ export type Query = {
   /** Retrieves a full document from its unique identifier. */
   readonly documentByUuid: Maybe<AnnotatedDoc>
   readonly editedCollection: Maybe<EditedCollection>
+  /** Retrieves the IIIF image source URL of a document */
+  readonly iiifSourceForDocumentMetadata: Maybe<Scalars["String"]>
   /** Gets all dailp_user with their id, username, and role for now */
   readonly listUsers: ReadonlyArray<User>
   readonly menuBySlug: Menu
@@ -1327,6 +1330,10 @@ export type QueryDocumentByUuidArgs = {
 
 export type QueryEditedCollectionArgs = {
   slug: Scalars["String"]
+}
+
+export type QueryIiifSourceForDocumentMetadataArgs = {
+  documentId: Scalars["UUID"]
 }
 
 export type QueryMenuBySlugArgs = {
@@ -1798,7 +1805,7 @@ export type DocumentContentsQuery = { readonly __typename?: "Query" } & {
                                     readonly recordedBy: Maybe<
                                       { readonly __typename?: "User" } & Pick<
                                         User,
-                                        "displayName"
+                                        "id" | "displayName"
                                       >
                                     >
                                     readonly recordedAt: Maybe<
@@ -1917,7 +1924,7 @@ export type DocumentContentsQuery = { readonly __typename?: "Query" } & {
                     readonly recordedBy: Maybe<
                       { readonly __typename?: "User" } & Pick<
                         User,
-                        "displayName"
+                        "id" | "displayName"
                       >
                     >
                     readonly recordedAt: Maybe<
@@ -1988,6 +1995,14 @@ export type DocumentContentsQuery = { readonly __typename?: "Query" } & {
   >
 }
 
+export type IiifSourceForDocumentMetadataQueryVariables = Exact<{
+  documentId: Scalars["UUID"]
+}>
+
+export type IiifSourceForDocumentMetadataQuery = {
+  readonly __typename?: "Query"
+} & Pick<Query, "iiifSourceForDocumentMetadata">
+
 export type AudioSliceFieldsFragment = {
   readonly __typename?: "AudioSlice"
 } & Pick<
@@ -2000,7 +2015,7 @@ export type AudioSliceFieldsFragment = {
   | "includeInEditedCollection"
 > & {
     readonly recordedBy: Maybe<
-      { readonly __typename?: "User" } & Pick<User, "displayName">
+      { readonly __typename?: "User" } & Pick<User, "id" | "displayName">
     >
     readonly recordedAt: Maybe<
       { readonly __typename?: "Date" } & Pick<Date, "formattedDate">
@@ -2116,7 +2131,10 @@ export type ParagraphFormFieldsFragment = {
                 | "includeInEditedCollection"
               > & {
                   readonly recordedBy: Maybe<
-                    { readonly __typename?: "User" } & Pick<User, "displayName">
+                    { readonly __typename?: "User" } & Pick<
+                      User,
+                      "id" | "displayName"
+                    >
                   >
                   readonly recordedAt: Maybe<
                     { readonly __typename?: "Date" } & Pick<
@@ -2228,7 +2246,7 @@ export type FormFieldsFragment = {
         | "includeInEditedCollection"
       > & {
           readonly recordedBy: Maybe<
-            { readonly __typename?: "User" } & Pick<User, "displayName">
+            { readonly __typename?: "User" } & Pick<User, "id" | "displayName">
           >
           readonly recordedAt: Maybe<
             { readonly __typename?: "Date" } & Pick<Date, "formattedDate">
@@ -2370,11 +2388,27 @@ export type WordSearchQuery = { readonly __typename?: "Query" } & {
       | "englishGloss"
       | "index"
     > & {
+        readonly position: {
+          readonly __typename?: "PositionInDocument"
+        } & Pick<PositionInDocument, "index" | "pageNumber">
         readonly document: Maybe<
           { readonly __typename?: "AnnotatedDoc" } & Pick<
             AnnotatedDoc,
-            "id" | "slug" | "isReference"
-          >
+            "title" | "id" | "slug" | "isReference"
+          > & {
+              readonly collection: Maybe<
+                { readonly __typename?: "DocumentCollection" } & Pick<
+                  DocumentCollection,
+                  "name"
+                >
+              >
+              readonly editedCollection: Maybe<
+                { readonly __typename?: "EditedCollection" } & Pick<
+                  EditedCollection,
+                  "id" | "title" | "isHidden"
+                >
+              >
+            }
         >
       }
   >
@@ -2638,7 +2672,7 @@ export type DocSliceQuery = { readonly __typename?: "Query" } & {
                     readonly recordedBy: Maybe<
                       { readonly __typename?: "User" } & Pick<
                         User,
-                        "displayName"
+                        "id" | "displayName"
                       >
                     >
                     readonly recordedAt: Maybe<
@@ -3023,7 +3057,10 @@ export type UpdateWordMutation = { readonly __typename?: "Mutation" } & {
           | "includeInEditedCollection"
         > & {
             readonly recordedBy: Maybe<
-              { readonly __typename?: "User" } & Pick<User, "displayName">
+              { readonly __typename?: "User" } & Pick<
+                User,
+                "id" | "displayName"
+              >
             >
             readonly recordedAt: Maybe<
               { readonly __typename?: "Date" } & Pick<Date, "formattedDate">
@@ -3137,7 +3174,10 @@ export type CurateDocumentAudioMutation = {
           | "includeInEditedCollection"
         > & {
             readonly recordedBy: Maybe<
-              { readonly __typename?: "User" } & Pick<User, "displayName">
+              { readonly __typename?: "User" } & Pick<
+                User,
+                "id" | "displayName"
+              >
             >
             readonly recordedAt: Maybe<
               { readonly __typename?: "Date" } & Pick<Date, "formattedDate">
@@ -3156,6 +3196,48 @@ export type CurateWordAudioMutation = { readonly __typename?: "Mutation" } & {
     AnnotatedForm,
     "id"
   > & {
+      readonly editedAudio: ReadonlyArray<
+        { readonly __typename?: "AudioSlice" } & Pick<
+          AudioSlice,
+          | "sliceId"
+          | "index"
+          | "resourceUrl"
+          | "startTime"
+          | "endTime"
+          | "includeInEditedCollection"
+        > & {
+            readonly recordedBy: Maybe<
+              { readonly __typename?: "User" } & Pick<
+                User,
+                "id" | "displayName"
+              >
+            >
+            readonly recordedAt: Maybe<
+              { readonly __typename?: "Date" } & Pick<Date, "formattedDate">
+            >
+          }
+      >
+      readonly ingestedAudioTrack: Maybe<
+        { readonly __typename?: "AudioSlice" } & Pick<
+          AudioSlice,
+          | "sliceId"
+          | "index"
+          | "resourceUrl"
+          | "startTime"
+          | "endTime"
+          | "includeInEditedCollection"
+        > & {
+            readonly recordedBy: Maybe<
+              { readonly __typename?: "User" } & Pick<
+                User,
+                "id" | "displayName"
+              >
+            >
+            readonly recordedAt: Maybe<
+              { readonly __typename?: "Date" } & Pick<Date, "formattedDate">
+            >
+          }
+      >
       readonly userContributedAudio: ReadonlyArray<
         { readonly __typename?: "AudioSlice" } & Pick<
           AudioSlice,
@@ -3669,6 +3751,7 @@ export const AudioSliceFieldsFragmentDoc = gql`
     endTime
     includeInEditedCollection
     recordedBy {
+      id
       displayName
     }
     recordedAt {
@@ -3793,6 +3876,10 @@ export const FormFieldsFragmentDoc = gql`
     commentary
     ingestedAudioTrack {
       ...AudioSliceFields
+      recordedBy {
+        id
+        displayName
+      }
     }
     editedAudio {
       ...AudioSliceFields
@@ -3973,6 +4060,23 @@ export function useDocumentContentsQuery(
     ...options,
   })
 }
+export const IiifSourceForDocumentMetadataDocument = gql`
+  query IiifSourceForDocumentMetadata($documentId: UUID!) {
+    iiifSourceForDocumentMetadata(documentId: $documentId)
+  }
+`
+
+export function useIiifSourceForDocumentMetadataQuery(
+  options: Omit<
+    Urql.UseQueryArgs<IiifSourceForDocumentMetadataQueryVariables>,
+    "query"
+  >
+) {
+  return Urql.useQuery<
+    IiifSourceForDocumentMetadataQuery,
+    IiifSourceForDocumentMetadataQueryVariables
+  >({ query: IiifSourceForDocumentMetadataDocument, ...options })
+}
 export const AllSubjectHeadingsDocument = gql`
   query AllSubjectHeadings {
     allSubjectHeadings {
@@ -4107,10 +4211,23 @@ export const WordSearchDocument = gql`
       romanizedSource(system: LEARNER)
       englishGloss
       index
+      position {
+        index
+        pageNumber
+      }
       document {
+        title
         id
         slug
         isReference
+        collection {
+          name
+        }
+        editedCollection {
+          id
+          title
+          isHidden
+        }
       }
     }
   }
@@ -4542,6 +4659,12 @@ export const CurateWordAudioDocument = gql`
   mutation CurateWordAudio($input: CurateWordAudioInput!) {
     curateWordAudio(input: $input) {
       id
+      editedAudio {
+        ...AudioSliceFields
+      }
+      ingestedAudioTrack {
+        ...AudioSliceFields
+      }
       userContributedAudio {
         ...AudioSliceFields
         recordedBy {
