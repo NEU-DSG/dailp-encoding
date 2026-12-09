@@ -31,6 +31,17 @@ const ALLOWED_TAGS = [
   "tr",
   "th",
   "td",
+  "audio",
+  "video",
+  "source",
+  "sup",
+  "sub",
+  "pre",
+  "code",
+  "form",
+  "input",
+  "textarea",
+  "button",
 ]
 
 const ALLOWED_ATTR = [
@@ -48,9 +59,28 @@ const ALLOWED_ATTR = [
   "height",
   "srcset",
   "sizes",
+  "controls",
+  "preload",
+  "type",
+  "value",
+  "rows",
+  "cols",
+  "colspan",
+  "rowspan",
 ]
 
-const ALLOWED_URI_REGEXP = /^(?:https?:|mailto:|\/|#)/i
+const ALLOWED_URI_REGEXP =
+  /^(?:https?:|mailto:|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i
+
+const URL_ATTRS = ["href", "src"]
+
+const IGNORED_REMOVALS = ["body", "#comment", "#text"]
+
+DOMPurify.addHook("uponSanitizeAttribute", (_node, data) => {
+  if (URL_ATTRS.includes(data.attrName) && /^data:/i.test(data.attrValue)) {
+    data.keepAttr = false
+  }
+})
 
 export const sanitizeHtml = (input: string): string =>
   DOMPurify.sanitize(input, {
@@ -66,44 +96,28 @@ export interface SanitizeReport {
 }
 
 export const sanitizeHtmlWithReport = (input: string): SanitizeReport => {
+  const clean = sanitizeHtml(input)
+
+  const removedNodes = new Set<Node>()
   const removedTags = new Set<string>()
   const removedAttrs = new Set<string>()
 
-  DOMPurify.addHook(
-    "uponSanitizeElement",
-    (
-      _node: Node,
-      data: { tagName: string; allowedTags: Record<string, boolean> }
-    ) => {
-      if (data.tagName === "#text" || data.tagName === "body") return
-      if (data.allowedTags[data.tagName] !== true) {
-        removedTags.add(data.tagName)
-      }
+  for (const item of DOMPurify.removed) {
+    if ("element" in item) {
+      removedNodes.add(item.element)
+      const tag = item.element.nodeName.toLowerCase()
+      if (!IGNORED_REMOVALS.includes(tag)) removedTags.add(tag)
     }
-  )
-  DOMPurify.addHook(
-    "uponSanitizeAttribute",
-    (_node: Element, data: { attrName: string; keepAttr: boolean }) => {
-      if (!data.keepAttr) {
-        removedAttrs.add(data.attrName)
-      }
+  }
+  for (const item of DOMPurify.removed) {
+    if ("attribute" in item && item.attribute && !removedNodes.has(item.from)) {
+      removedAttrs.add(item.attribute.name)
     }
-  )
+  }
 
-  try {
-    const clean = String(
-      DOMPurify.sanitize(input, {
-        ALLOWED_TAGS,
-        ALLOWED_ATTR,
-        ALLOWED_URI_REGEXP,
-      })
-    )
-    return {
-      clean,
-      removedTags: [...removedTags].sort(),
-      removedAttrs: [...removedAttrs].sort(),
-    }
-  } finally {
-    DOMPurify.removeAllHooks()
+  return {
+    clean,
+    removedTags: [...removedTags].sort(),
+    removedAttrs: [...removedAttrs].sort(),
   }
 }

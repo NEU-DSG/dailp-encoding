@@ -23,6 +23,8 @@ const DISALLOWED_WORDS = [
   // Add more disallowed words as needed
 ]
 
+const FORM_ID = "edit-page-form"
+
 const NewPage = () => {
   const [title, setTitle] = useState("")
   const [content, setContent] = useState("")
@@ -136,8 +138,8 @@ const NewPage = () => {
               : "Editing: " + data?.pageByPath?.title + " @ " + path}
           </h1>
           {error && <p>{error}</p>}
-          <form
-            onSubmit={handleSubmit}
+          <form id={FORM_ID} onSubmit={handleSubmit} />
+          <div
             style={{
               display: "flex",
               flexDirection: "column",
@@ -157,6 +159,7 @@ const NewPage = () => {
             >
               <input
                 id="path"
+                form={FORM_ID}
                 type="text"
                 placeholder="page-name"
                 value={path}
@@ -174,6 +177,7 @@ const NewPage = () => {
             <br />
             <label htmlFor="title">Title:</label>
             <input
+              form={FORM_ID}
               style={{ width: "50%" }}
               type="text"
               placeholder="title"
@@ -199,6 +203,7 @@ const NewPage = () => {
             )}
             <div style={{ display: "flex", flexDirection: "row", gap: "10px" }}>
               <textarea
+                form={FORM_ID}
                 style={{ width: "50%" }}
                 placeholder="content"
                 value={content}
@@ -207,6 +212,7 @@ const NewPage = () => {
                 }}
               />
               <div
+                onSubmit={(e) => e.preventDefault()}
                 style={{
                   border: "1px solid black",
                   padding: "10px",
@@ -224,10 +230,10 @@ const NewPage = () => {
                 )}
               </div>
             </div>
-            <button type="submit" style={{ width: "50%" }}>
+            <button type="submit" form={FORM_ID} style={{ width: "50%" }}>
               Save
             </button>
-          </form>
+          </div>
         </main>
       </Layout>
     </AuthGuard>
