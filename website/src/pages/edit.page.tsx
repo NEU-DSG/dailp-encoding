@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react"
 import Markdown from "react-markdown"
 import { navigate } from "vite-plugin-ssr/client/router"
 import { UserRole } from "src/auth"
+import * as alertCSS from "src/components/alert.css"
 import { AuthGuard } from "src/components/auth-guard"
 import { usePageByPathQuery, useUpsertPageMutation } from "src/graphql/dailp"
 import Layout from "src/layout"
@@ -10,6 +11,7 @@ import {
   usePageContext,
   useRouteParams,
 } from "src/renderer/PageShell"
+import { sanitizeHtml, sanitizeHtmlWithReport } from "src/sanitize-html"
 
 const DISALLOWED_WORDS = [
   "admin",
@@ -20,6 +22,8 @@ const DISALLOWED_WORDS = [
   "dashboard",
   // Add more disallowed words as needed
 ]
+
+const FORM_ID = "edit-page-form"
 
 const NewPage = () => {
   const [title, setTitle] = useState("")
@@ -82,10 +86,11 @@ const NewPage = () => {
       }
     }
 
+    const sanitizedContent = isHtml ? sanitizeHtml(content) : content
     upsertPage({
       pageInput: {
         title,
-        body: [content],
+        body: [sanitizedContent],
         path: formatPath(path),
       },
     }).then((res) => {
@@ -117,6 +122,11 @@ const NewPage = () => {
   }
 
   const isHtml = content.charAt(0) === "<"
+  const sanitizeReport = isHtml ? sanitizeHtmlWithReport(content) : null
+  const hasRemovals =
+    sanitizeReport !== null &&
+    (sanitizeReport.removedTags.length > 0 ||
+      sanitizeReport.removedAttrs.length > 0)
 
   return (
     <AuthGuard requiredRoles={[UserRole.Editor]}>
@@ -128,8 +138,8 @@ const NewPage = () => {
               : "Editing: " + data?.pageByPath?.title + " @ " + path}
           </h1>
           {error && <p>{error}</p>}
-          <form
-            onSubmit={handleSubmit}
+          <form id={FORM_ID} onSubmit={handleSubmit} />
+          <div
             style={{
               display: "flex",
               flexDirection: "column",
@@ -149,6 +159,7 @@ const NewPage = () => {
             >
               <input
                 id="path"
+                form={FORM_ID}
                 type="text"
                 placeholder="page-name"
                 value={path}
@@ -166,6 +177,7 @@ const NewPage = () => {
             <br />
             <label htmlFor="title">Title:</label>
             <input
+              form={FORM_ID}
               style={{ width: "50%" }}
               type="text"
               placeholder="title"
@@ -175,8 +187,23 @@ const NewPage = () => {
               }}
             />
             <br />
+            {hasRemovals && sanitizeReport && (
+              // The Alert component but using the noticeNoMargin style to keep the p tag centered.
+              <div className={alertCSS.wrapper}>
+                <div className={alertCSS.noticeNoMargin} role="alert">
+                  <p>
+                    <strong>The following were removed for safety:</strong>{" "}
+                    {[
+                      ...sanitizeReport.removedTags.map((t) => `<${t}>`),
+                      ...sanitizeReport.removedAttrs.map((a) => `${a}=`),
+                    ].join(", ")}
+                  </p>
+                </div>
+              </div>
+            )}
             <div style={{ display: "flex", flexDirection: "row", gap: "10px" }}>
               <textarea
+                form={FORM_ID}
                 style={{ width: "50%" }}
                 placeholder="content"
                 value={content}
@@ -185,6 +212,7 @@ const NewPage = () => {
                 }}
               />
               <div
+                onSubmit={(e) => e.preventDefault()}
                 style={{
                   border: "1px solid black",
                   padding: "10px",
@@ -192,16 +220,20 @@ const NewPage = () => {
                 }}
               >
                 {isHtml ? (
-                  <div dangerouslySetInnerHTML={{ __html: content }} />
+                  <div
+                    dangerouslySetInnerHTML={{
+                      __html: sanitizeReport?.clean ?? sanitizeHtml(content),
+                    }}
+                  />
                 ) : (
                   <Markdown>{content}</Markdown>
                 )}
               </div>
             </div>
-            <button type="submit" style={{ width: "50%" }}>
+            <button type="submit" form={FORM_ID} style={{ width: "50%" }}>
               Save
             </button>
-          </form>
+          </div>
         </main>
       </Layout>
     </AuthGuard>

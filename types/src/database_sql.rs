@@ -16,6 +16,7 @@ use crate::collection::{
 };
 use crate::comment::{Comment, CommentParentType, CommentType, CommentUpdate};
 use crate::doc_metadata::{Format, Genre, Keyword, Language, SpatialCoverage};
+use crate::page::sanitize_page_body;
 use crate::page::ContentBlock;
 use crate::page::Markdown;
 use crate::page::NewPageInput;
@@ -2897,9 +2898,21 @@ impl Database {
             _ => return Err(anyhow::anyhow!("input body is empty")),
         };
 
-        query_file!("queries/upsert_page.sql", slug, input.path, title, body)
-            .execute(&self.client)
-            .await?;
+        let sanitized_body = sanitize_page_body(&body);
+
+        if sanitized_body.trim().is_empty() {
+            return Err(anyhow::anyhow!("input body is empty"));
+        }
+
+        query_file!(
+            "queries/upsert_page.sql",
+            slug,
+            input.path,
+            title,
+            sanitized_body
+        )
+        .execute(&self.client)
+        .await?;
         Ok(input.path)
     }
 
