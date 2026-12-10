@@ -2,6 +2,7 @@ import React from "react"
 import { Helmet } from "react-helmet"
 import { Breadcrumbs, Link } from "src/components"
 import { CollectionAuthGuard } from "src/components/collection-auth-guard"
+import { ChapterPublishMenu } from "src/components/editable/toc/chapter-publish-menu"
 import * as Dailp from "src/graphql/dailp"
 import { useRouteParams } from "src/renderer/PageShell"
 import { chapterRoute, collectionRoute } from "src/routes"
@@ -82,7 +83,7 @@ const ChapterPage = (props: {
     return <>Collection not found: {props.collectionSlug}</>
   }
 
-  const { document, wordpressId } = chapter
+  const { document } = chapter
 
   const breadcrumbString = [
     collection.title,
@@ -98,7 +99,8 @@ const ChapterPage = (props: {
         <main className={util.paddedCenterColumn}>
           <article className={dialog.visible ? css.leftMargin : util.fullWidth}>
             {/* If this chapter contains or is a Wordpress page, display the WP page contents. */}
-            {wordpressId && chapter.slug ? (
+            {/* Includes chapters created in the TOC editor, which have no wordpressId. */}
+            {!document && chapter.slug ? (
               <>
                 <header className={chapterStyle.docHeader}>
                   <Breadcrumbs aria-label="Breadcrumbs">
@@ -140,6 +142,11 @@ const ChapterPage = (props: {
             {/* If this chapter is a document, display the document contents. */}
             {document ? (
               <>
+                {/* Page chapters get this menu from DailpPageContents */}
+                <ChapterPublishMenu
+                  collectionSlug={props.collectionSlug}
+                  chapterSlug={chapter.slug}
+                />
                 <DocumentTitleHeader
                   breadcrumbs={chapter.breadcrumbs}
                   rootPath={collectionRoute(props.collectionSlug)}

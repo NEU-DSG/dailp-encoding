@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "--- Moves a chapter at path $1 to path $2, along with every subchapter under\n--- it, and puts the whole subtree in section $3. Indices are left as they are.\nupdate collection_chapter\nset\n    chapter_path = case\n        when chapter_path = $1 then $2\n        else $2 || subpath(chapter_path, nlevel($1))\n    end,\n    section = $3\nwhere chapter_path <@ $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "ltree",
+            "kind": "Simple"
+          }
+        },
+        {
+          "Custom": {
+            "name": "ltree",
+            "kind": "Simple"
+          }
+        },
+        {
+          "Custom": {
+            "name": "collection_section",
+            "kind": {
+              "Enum": [
+                "Intro",
+                "Body",
+                "Credit"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fc071fa1639b0e72249c96f5039fae637cf6e198b7f51c6227975ed66248efed"
+}

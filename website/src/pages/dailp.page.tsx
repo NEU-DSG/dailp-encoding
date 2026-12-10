@@ -3,8 +3,8 @@ import { useState } from "react"
 import Markdown from "react-markdown"
 import { UserRole, useUserRole } from "src/auth"
 import { Link } from "src/components"
+import { ChapterPublishMenu } from "src/components/editable/toc/chapter-publish-menu"
 import {
-  CollectionSection,
   MenuUpdate,
   useEditedCollectionsQuery,
   useMenuBySlugQuery,
@@ -37,13 +37,17 @@ export const DailpPageContents = (props: { path: string }) => {
     variables: { path: props.path },
   })
 
+  // The menu and collections below drive the publish menu, so always check the
+  // server: cached copies miss edits made elsewhere (e.g. in the TOC editor)
   const [{ data: menuData }] = useMenuBySlugQuery({
     variables: { slug: "default-nav" },
     pause: fetching, // Don't fetch menu until page query is complete
+    requestPolicy: "cache-and-network",
   })
 
   const [{ data: collectionData }] = useEditedCollectionsQuery({
     pause: fetching,
+    requestPolicy: "cache-and-network",
   })
 
   let collectionSlugs =
@@ -52,17 +56,9 @@ export const DailpPageContents = (props: { path: string }) => {
     ) ?? []
   // check if page belongs in a collection
   const collectionSlug = props.path.split("/")[1]
-
-  // todo: need way to differentiate between documents and pages in chapters
-  // const collectionChapters = collectionData?.editedCollection?.chapters?.filter((chapter) =>
-  //   (chapter.))
+  const chapterSlug = props.path.split("/")[2]
 
   const page = data?.pageByPath
-  const collectionSections = [
-    CollectionSection.Intro,
-    CollectionSection.Body,
-    CollectionSection.Credit,
-  ]
   const menu = menuData?.menuBySlug
   const firstBlock = page?.body?.[0]
   const content =
@@ -86,8 +82,11 @@ export const DailpPageContents = (props: { path: string }) => {
   const userRole = useUserRole()
   const [updateMenuResult, updateMenu] = Dailp.useUpdateMenuMutation()
 
+  // collectionSlugs are dashed; the path may use underscores (willie_jumper_stories)
   const isInCollection =
-    collectionSlug && collectionSlugs.includes(collectionSlug)
+    collectionSlug &&
+    collectionSlugs.includes(collectionSlug.replaceAll("_", "-"))
+  // Collection pages are published through their TOC (ChapterPublishMenu)
   const isPublished = isInCollection || isInMenu(props.path)
 
   if (fetching) {
@@ -107,96 +106,63 @@ export const DailpPageContents = (props: { path: string }) => {
       e.preventDefault()
       return
     }
-    if (isInCollection) {
-      // update table of contents method here
-      // publish page code not merged yet
-    } else {
-      const toMenuItemInput = (
-        nodes: any[] | undefined
-      ): ReadonlyArray<Dailp.MenuItemInput> | null => {
-        if (!nodes || !nodes.length) return null
-        return nodes.map((n) => ({
-          label: n?.label,
-          path: n?.path,
-          items: toMenuItemInput(n?.items ?? []),
-        })) as ReadonlyArray<Dailp.MenuItemInput>
-      }
-
-      const updatedItems =
-        menu?.items?.map((item) => {
-          if (action === "publish" && item.path === selectedLocation) {
-            const currentItems = item.items || []
-            return {
-              ...item,
-              items: [
-                ...currentItems,
-                {
-                  label: page.title,
-                  path: props.path,
-                  items: [],
-                },
-              ],
-            }
-          }
-
-          // looks through entire menu to get rid of all instances of selected page
-          if (action === "unpublish") {
-            return {
-              ...item,
-              items:
-                item.items?.filter((subItem) => subItem.path !== props.path) ||
-                null,
-            }
-          }
-          return item
-        }) || []
-
-      const itemsInput = toMenuItemInput(updatedItems)
-      const menuUpdate: Dailp.MenuUpdate = {
-        id: menu?.id!,
-        name: menu?.name!,
-        items: itemsInput,
-      }
-
-      updateMenu({ menu: menuUpdate })
-      // reset dropdown to "None" after action
-      setSelectedLocation("")
+    const toMenuItemInput = (
+      nodes: any[] | undefined
+    ): ReadonlyArray<Dailp.MenuItemInput> | null => {
+      if (!nodes || !nodes.length) return null
+      return nodes.map((n) => ({
+        label: n?.label,
+        path: n?.path,
+        items: toMenuItemInput(n?.items ?? []),
+      })) as ReadonlyArray<Dailp.MenuItemInput>
     }
+
+    const updatedItems =
+      menu?.items?.map((item) => {
+        if (action === "publish" && item.path === selectedLocation) {
+          const currentItems = item.items || []
+          return {
+            ...item,
+            items: [
+              ...currentItems,
+              {
+                label: page.title,
+                path: props.path,
+                items: [],
+              },
+            ],
+          }
+        }
+
+        // looks through entire menu to get rid of all instances of selected page
+        if (action === "unpublish") {
+          return {
+            ...item,
+            items:
+              item.items?.filter((subItem) => subItem.path !== props.path) ||
+              null,
+          }
+        }
+        return item
+      }) || []
+
+    const itemsInput = toMenuItemInput(updatedItems)
+    const menuUpdate: Dailp.MenuUpdate = {
+      id: menu?.id!,
+      name: menu?.name!,
+      items: itemsInput,
+    }
+
+    updateMenu({ menu: menuUpdate })
+    // reset dropdown to "None" after action
+    setSelectedLocation("")
   }
 
-  const locationList = isInCollection
-    ? collectionSections?.map((item) => (
-        <option key={item} value={item}>
-          {item}
-        </option>
-      ))
-    : menu?.items?.map((item) => (
-        <option key={item.label} value={item.path}>
-          {item.label}
-        </option>
-      ))
-
-  // katie todo: delete this after backend method to change collection table of contents is implemented
-  if (isInCollection) {
-    return (
-      <>
-        <header>
-          <h1>{page.title}</h1>
-          {/* dennis todo: should be admin in the future */}
-          {userRole === UserRole.Editor && (
-            <div>
-              <Link href={`/edit?path=${props.path}`}>Edit</Link>
-            </div>
-          )}
-        </header>
-        {content.charAt(0) === "<" ? (
-          <div dangerouslySetInnerHTML={{ __html: content }} />
-        ) : (
-          <Markdown>{content}</Markdown>
-        )}
-      </>
-    )
-  }
+  const locationList = menu?.items?.map((item) => (
+    <option key={item.label} value={item.path}>
+      {item.label}
+    </option>
+  ))
 
   return (
     <>
@@ -212,29 +178,38 @@ export const DailpPageContents = (props: { path: string }) => {
           /* dropdown & publish button */
           userRole === UserRole.Editor && (
             <div>
-              <div>
-                <label>
-                  Set Page Location:
-                  <select
-                    value={selectedLocation}
-                    onChange={(e) => setSelectedLocation(e.target.value)}
+              {isInCollection ? (
+                <ChapterPublishMenu
+                  collectionSlug={collectionSlug}
+                  chapterSlug={chapterSlug}
+                />
+              ) : (
+                <div>
+                  <label>
+                    Set New Page Location:
+                    <select
+                      value={selectedLocation}
+                      onChange={(e) => setSelectedLocation(e.target.value)}
+                    >
+                      <option key={"None"} value="">
+                        None
+                      </option>
+                      {locationList}
+                    </select>
+                  </label>
+                  <button
+                    onClick={handlePublishClick}
+                    disabled={
+                      (isPublished && isLocationSelected) ||
+                      (!isPublished && !isLocationSelected)
+                    }
                   >
-                    <option key={"None"} value="">
-                      None
-                    </option>
-                    {locationList}
-                  </select>
-                </label>
-                <button
-                  onClick={handlePublishClick}
-                  disabled={
-                    (isPublished && isLocationSelected) ||
-                    (!isPublished && !isLocationSelected)
-                  }
-                >
-                  {isPublished && !isLocationSelected ? "Unpublish" : "Publish"}
-                </button>
-              </div>
+                    {isPublished && !isLocationSelected
+                      ? "Unpublish"
+                      : "Publish"}
+                  </button>
+                </div>
+              )}
               <Link href={`/edit?path=${props.path}`}>Edit</Link>
             </div>
           )

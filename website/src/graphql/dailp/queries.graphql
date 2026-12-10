@@ -300,6 +300,7 @@ query EditedCollection($slug: String!) {
       section
       path
       slug
+      contentType
     }
   }
 }
@@ -519,6 +520,7 @@ query CollectionChapter($collectionSlug: String!, $chapterSlug: String!) {
     title
     wordpressId
     slug
+    contentType
     breadcrumbs {
       name
       slug
@@ -768,6 +770,20 @@ mutation RemoveCollectionChapter($chapterId: UUID!) {
   removeCollectionChapter(chapterId: $chapterId)
 }
 
+mutation MoveCollectionChapter(
+  $chapterId: UUID!
+  $section: CollectionSection!
+  $parentId: UUID
+  $indexInParent: Int!
+) {
+  moveCollectionChapter(
+    chapterId: $chapterId
+    section: $section
+    parentId: $parentId
+    indexInParent: $indexInParent
+  )
+}
+
 mutation updateUser($user: UserUpdate!) {
   updateUser(user: $user) {
     id
@@ -864,6 +880,15 @@ query AllChapterSlugs($collectionSlug: String!) {
 
 mutation AddCollectionChapter($input: AddChapterInput!) {
   addCollectionChapter(input: $input)
+}
+
+mutation CreateCollectionChapter($input: CreateChapterInput!) {
+  createCollectionChapter(input: $input) {
+    id
+    title
+    slug
+    documentId
+  }
 }
 
 mutation UpdateMenu($menu: MenuUpdate!) {
