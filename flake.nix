@@ -486,7 +486,7 @@
               nasm
               terraform
               rust-toolchain
-              nodejs_22
+              nodejs_26
               yarn
               act
               postgresql_14
