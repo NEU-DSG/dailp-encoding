@@ -31,6 +31,9 @@ export const CollectionProvider = (props: { children: any }) => {
   const [{ data }] = Dailp.useEditedCollectionQuery({
     variables: { slug: collectionSlug! },
     pause: !collectionSlug, // Don't run the query if we don't have a slug yet
+    // Show the cached TOC right away but refresh it from the server, so
+    // changes saved in Edit TOC appear without a hard reload
+    requestPolicy: "cache-and-network",
   })
 
   // Add fallback query for when the singular query fails

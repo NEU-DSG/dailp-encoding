@@ -8,6 +8,7 @@ import {
 } from "src/pages/edited-collections/edited-collection-context"
 import { useRouteParams } from "src/renderer/PageShell"
 import { chapterRoute } from "src/routes"
+import { slugKey } from "src/utils/edit-toc"
 import {
   NumberedChapter,
   assignNumbers,
@@ -166,9 +167,16 @@ const TOC = ({ section, chapters, isFiltering = false }: TOCProps) => {
 
   // Returns if current route chapter is a subchapter with parent to fix issue with
   // children not being displayed when active
+  // The chapter being viewed shows its own subchapters, not just its ancestors.
+  // Otherwise a 3rd level (e.g. About Us > DAILP Team and Partners > test01)
+  // only appeared if the sidebar click selection survived navigation.
+  // slugKey: route slugs and chapter slugs may differ in `_` vs `-`
+  const isCurrentChapter = (item: Chapter): boolean =>
+    !!chapterSlug && slugKey(item.slug) === slugKey(chapterSlug)
+
   const isActiveParent = (item: Chapter): boolean =>
     !!item.children?.some(
-      (child) => child.slug === chapterSlug || isActiveParent(child)
+      (child) => isCurrentChapter(child) || isActiveParent(child)
     )
 
   const listStyle =
@@ -193,7 +201,9 @@ const TOC = ({ section, chapters, isFiltering = false }: TOCProps) => {
             </Link>
 
             {!isFiltering &&
-            (isSelected(item) || isActiveParent(item)) &&
+            (isSelected(item) ||
+              isCurrentChapter(item) ||
+              isActiveParent(item)) &&
             item.children ? (
               <TOC
                 section={section}
