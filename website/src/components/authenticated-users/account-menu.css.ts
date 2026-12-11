@@ -16,6 +16,10 @@ export const accountMenuDisclosure = style([
   },
 ])
 
+export const accountMenuPositioner = style({
+  zIndex: layers.top,
+})
+
 export const accountMenuPopover = style([
   hideOnPrint,
   {
@@ -25,7 +29,6 @@ export const accountMenuPopover = style([
     borderStyle: "solid",
     borderRadius: radii.medium,
     display: "flex",
-    zIndex: layers.top,
   },
 ])
 
