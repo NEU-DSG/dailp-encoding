@@ -6,7 +6,14 @@ variable "desired_count"           { type = number }
 
 variable "vpc_id" { type = string }
 variable "private_subnet_ids" { type = set(string) }
-variable "client_cidrs"       { type = set(string) }
+variable "public_subnet_ids" {
+  type = set(string)
+
+  validation {
+    condition     = length(var.public_subnet_ids) >= 2
+    error_message = "An internet-facing GraphQL ALB requires at least two public subnets in different Availability Zones."
+  }
+}
 
 variable "certificate_arn"    { type = string }
 

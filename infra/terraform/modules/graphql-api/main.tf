@@ -52,17 +52,15 @@ resource "aws_vpc_security_group_egress_rule" "task_https" {
 
 resource "aws_lb" "graphql" {
   name               = var.name
-  internal           = true
+  internal           = false
   load_balancer_type = "application"
-  subnets            = var.private_subnet_ids
+  subnets            = var.public_subnet_ids
   security_groups    = [aws_security_group.alb.id]
 }
 
-resource "aws_vpc_security_group_ingress_rule" "alb_https" {
-  for_each = var.client_cidrs
-
+resource "aws_vpc_security_group_ingress_rule" "alb_public_https" {
   security_group_id = aws_security_group.alb.id
-  cidr_ipv4         = each.value
+  cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "tcp"
   from_port         = 443
   to_port           = 443

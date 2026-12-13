@@ -85,9 +85,7 @@ set_plan_environment() {
   TF_VAR_image="$(jq -er '.graphql_image' "$images_json")"
   TF_VAR_smoke_image="$(jq -er '.smoke_image' "$images_json")"
   TF_VAR_job_images="$(resolve_db_job_images "$images_json")"
-  TF_VAR_staging="$(jq -cn --arg account "$TF_VAR_account_id" \
-    --argjson cidrs "${STAGING_CLIENT_CIDRS:-[]}" \
-    '{account_id: $account, client_cidrs: $cidrs}')"
+  TF_VAR_staging="$(jq -cn --arg account "$TF_VAR_account_id" '{account_id: $account}')"
 
   export TF_VAR_foundation TF_VAR_public_dns_zone_id TF_VAR_image TF_VAR_smoke_image
   export TF_VAR_job_images TF_VAR_staging

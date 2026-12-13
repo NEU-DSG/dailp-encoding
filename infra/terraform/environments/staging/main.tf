@@ -31,9 +31,9 @@ module "graphql-api" {
   task_size = var.task_size
   desired_count = var.desired_count
 
-  vpc_id = var.foundation.vpc_id
+  vpc_id             = var.foundation.vpc_id
   private_subnet_ids = var.foundation.private_subnet_ids
-  client_cidrs = var.staging.client_cidrs
+  public_subnet_ids  = var.foundation.public_subnet_ids
 
   certificate_arn = aws_acm_certificate_validation.api.certificate_arn
 
