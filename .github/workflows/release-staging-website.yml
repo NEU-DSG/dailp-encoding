@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 20
     env:
       TF_STAGE: staging
-      VITE_DEPLOYMENT_ENV: uat
+      VITE_DEPLOYMENT_ENV: staging
       DAILP_API_URL: https://api.staging.captainslog.website
       DAILP_AWS_REGION: us-east-1
       DAILP_USER_POOL: ${{ vars.STAGING_COGNITO_USER_POOL_ID }}
