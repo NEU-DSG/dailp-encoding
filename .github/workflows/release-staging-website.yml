@@ -1,0 +1,96 @@
+name: Release staging website
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-staging-website
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TF_STAGE: staging
+      VITE_DEPLOYMENT_ENV: uat
+      DAILP_API_URL: https://api.staging.captainslog.website
+      DAILP_AWS_REGION: us-east-1
+      DAILP_USER_POOL: ${{ vars.STAGING_COGNITO_USER_POOL_ID }}
+      DAILP_USER_POOL_CLIENT: ${{ vars.STAGING_COGNITO_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install website dependencies
+        run: corepack yarn@1.22.22 --cwd website install --frozen-lockfile --non-interactive
+
+      - name: Run website unit tests
+        run: corepack yarn@1.22.22 --cwd website test
+
+      - name: Check staging GraphQL and build
+        shell: bash
+        run: |
+          : "${DAILP_USER_POOL:?Set STAGING_COGNITO_USER_POOL_ID}"
+          : "${DAILP_USER_POOL_CLIENT:?Set STAGING_COGNITO_CLIENT_ID}"
+          API_HOSTNAME="${DAILP_API_URL#https://}" sh infra/release/graphql-smoke.sh
+          corepack yarn@1.22.22 --cwd website vite build
+          grep -Fq "$DAILP_API_URL" website/dist/client/index.html
+
+      - name: Check the generated bundle
+        shell: bash
+        run: |
+          test -s website/dist/client/index.html
+          for ext in js css; do
+            test -n "$(find website/dist/client/assets -type f -name "*.$ext" -print -quit)"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staging-website
+          path: website/dist/client/
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: staging-website
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: staging-website
+          path: website/dist/client/
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.STAGING_WEBSITE_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - name: Publish website to S3
+        env:
+          WEBSITE_BUCKET: ${{ vars.STAGING_WEBSITE_BUCKET }}
+          EXPECTED_ACCOUNT_ID: ${{ vars.STAGING_ACCOUNT_ID }}
+        run: bash infra/release/publish-website.sh website/dist/client
+
+      - name: Verify the homepage and assets through CloudFront
+        run: bash infra/release/verify-published-website.sh website/dist/client https://staging.captainslog.website
