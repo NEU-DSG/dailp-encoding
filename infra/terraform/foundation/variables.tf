@@ -21,12 +21,26 @@ variable "network" {
   type = object({
     vpc_cidr             = string
     nat_az               = string
+    public_subnet_slots  = map(number)
     private_subnet_slots = map(number)
   })
 
   validation {
     condition     = can(cidrnetmask(var.network.vpc_cidr)) && endswith(var.network.vpc_cidr, "/16")
     error_message = "Use an IPv4 /16 so plenty of options."
+  }
+
+  validation {
+    condition     = contains(keys(var.network.public_subnet_slots), var.network.nat_az)
+    error_message = "The NAT gateway's Availability Zone must have a public subnet."
+  }
+
+  validation {
+    condition = (
+      length(distinct(concat(values(var.network.public_subnet_slots), values(var.network.private_subnet_slots)))) ==
+      length(var.network.public_subnet_slots) + length(var.network.private_subnet_slots)
+    )
+    error_message = "Subnet slots must be unique across public and private subnets."
   }
 }
 

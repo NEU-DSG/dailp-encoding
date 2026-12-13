@@ -36,11 +36,14 @@ resource "aws_internet_gateway" "foundation" {
 }
 
 resource "aws_subnet" "public" {
-  vpc_id            = aws_vpc.foundation.id
-  availability_zone = var.network.nat_az
-  cidr_block        = cidrsubnet(aws_vpc.foundation.cidr_block, 4, 0)
+  for_each = var.network.public_subnet_slots
 
-  tags = { Name = "${var.name}-public" }
+  vpc_id            = aws_vpc.foundation.id
+  availability_zone = each.key
+  cidr_block        = cidrsubnet(aws_vpc.foundation.cidr_block, 4, each.value)
+
+  # Preserve the legacy Name tag on the original public subnet.
+  tags = { Name = each.value == 0 ? "${var.name}-public" : "${var.name}-public-${each.key}" }
 }
 
 resource "aws_subnet" "private" {
@@ -65,7 +68,9 @@ resource "aws_route_table" "public" {
 }
 
 resource "aws_route_table_association" "public" {
-  subnet_id      = aws_subnet.public.id
+  for_each = aws_subnet.public
+
+  subnet_id      = each.value.id
   route_table_id = aws_route_table.public.id
 }
 
@@ -75,9 +80,7 @@ resource "aws_eip" "nat" {
 
 resource "aws_nat_gateway" "foundation" {
   allocation_id = aws_eip.nat.id
-  subnet_id     = aws_subnet.public.id
-
-  depends_on = [aws_route_table_association.public]
+  subnet_id     = aws_route_table_association.public[var.network.nat_az].subnet_id
 }
 
 resource "aws_route_table" "private" {

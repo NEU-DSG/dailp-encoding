@@ -2,6 +2,7 @@ output "foundation" {
   value = {
     vpc_id                  = aws_vpc.foundation.id
     private_subnet_ids      = [for subnet in aws_subnet.private : subnet.id]
+    public_subnet_ids       = [for subnet in aws_subnet.public : subnet.id]
     ecr_repository_url      = aws_ecr_repository.graphql.repository_url
     postgres_address        = module.database.address
     database_security_group = module.database.security_group_id
