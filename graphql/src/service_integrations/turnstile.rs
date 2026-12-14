@@ -1,32 +1,49 @@
-use log::{debug, info};
-use reqwest::{header, Client};
+use anyhow::{ensure, Context};
+use reqwest::{redirect, Client};
 use serde::{Deserialize, Serialize};
+use std::time::Duration;
 
-pub async fn validate_token(token: String) -> Result<bool, anyhow::Error> {
+#[derive(Deserialize)]
+struct SiteverifyResponse {
+    success: bool,
+    hostname: Option<String>,
+}
+
+impl SiteverifyResponse {
+    fn accepts(&self, expected_hostname: Option<&str>) -> bool {
+        self.success && expected_hostname.is_none_or(|host| self.hostname.as_deref() == Some(host))
+    }
+}
+
+pub async fn validate_token(
+    token: String,
+    expected_hostname: Option<&str>,
+) -> anyhow::Result<bool> {
     const TURNSTILE_API: &str = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-    let secret = std::env::var("TURNSTILE_SECRET_KEY").unwrap();
-    let params = [("secret", secret), ("response", token)];
-    let client = Client::new();
+    if token.trim().is_empty() || token.len() > 2048 {
+        return Ok(false);
+    }
 
-    info!("Sending POST to SiteVerify API");
+    let secret = std::env::var("TURNSTILE_SECRET_KEY").context("Missing Turnstile secret")?;
+    ensure!(!secret.trim().is_empty(), "Empty Turnstile secret");
 
-    let response = client
+    let response = Client::builder()
+        .timeout(Duration::from_secs(5))
+        .redirect(redirect::Policy::none())
+        .build()?
         .post(TURNSTILE_API)
-        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
-        .form(&params)
+        .form(&[("secret", &secret), ("response", &token)])
         .send()
         .await?;
 
-    info!("Response received from SiteVerify API");
-    debug!("Status Code: {}", response.status());
+    ensure!(
+        response.status().is_success(),
+        "Turnstile Siteverify returned {}",
+        response.status()
+    );
 
-    let body = response.text().await?;
-
-    let body_json = serde_json::from_str::<serde_json::Value>(&body)?;
-
-    body_json["success"].as_bool().ok_or(anyhow::Error::msg(
-        "success field not present in JSON response",
-    ))
+    let response = response.json::<SiteverifyResponse>().await?;
+    Ok(response.accepts(expected_hostname))
 }
 
 // Even though a dedicated struct for inputs is overkill for now,
@@ -34,4 +51,37 @@ pub async fn validate_token(token: String) -> Result<bool, anyhow::Error> {
 #[derive(Deserialize, Serialize, Debug)]
 pub struct OutboundRequest {
     pub data: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn successful_response_must_match_the_expected_hostname() {
+        let response = SiteverifyResponse {
+            success: true,
+            hostname: Some("staging.example.test".into()),
+        };
+        assert!(response.accepts(Some("staging.example.test")));
+        assert!(!response.accepts(Some("other.example.test")));
+    }
+
+    #[test]
+    fn staging_rejects_missing_hostname_and_failed_verification() {
+        let host = Some("staging.example.test");
+        let missing_hostname = SiteverifyResponse {
+            success: true,
+            hostname: None,
+        };
+        assert!(!missing_hostname.accepts(host));
+        assert!(missing_hostname.accepts(None));
+
+        let failed = SiteverifyResponse {
+            success: false,
+            hostname: host.map(str::to_owned),
+        };
+        assert!(!failed.accepts(host));
+        assert!(!failed.accepts(None));
+    }
 }

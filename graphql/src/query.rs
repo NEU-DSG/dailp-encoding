@@ -17,7 +17,6 @@ use dailp::{
 };
 
 use itertools::{Itertools, Position};
-use log::info;
 
 use {
     dailp::async_graphql::{self, dataloader::DataLoader, Context, FieldResult},
@@ -28,7 +27,7 @@ use {
     },
 };
 
-use dailp_graphql::service_integrations::turnstile::OutboundRequest;
+use dailp_graphql::service_integrations::turnstile;
 
 /// Home for all read-only queries
 pub struct Query;
@@ -1076,29 +1075,22 @@ impl Mutation {
     }
 
     /// Validates a token against CloudFlare Turnstile's SiteVerify API
-    async fn validate_turnstile_token(
-        &self,
-        context: &Context<'_>,
-        token: String,
-    ) -> FieldResult<bool> {
-        let deployment_context = std::env::var("TF_STAGE").unwrap_or("local".to_string());
-        info!("Validating Turnstile in context {}", deployment_context);
-        let response = if deployment_context == "local" {
-            dailp_graphql::service_integrations::turnstile::validate_token(token)
-                .await
-                .map_err(|_| dailp::async_graphql::Error::new("Failed to validate Turnstile token"))
-        } else {
-            // This is a temporary change to prevent us from attempting to run a Lambda that we will
-            // not be able to call. Once we have the necessary trust policy in place, we can revert
-            // the commit that introduces this special case. (See git blame)
-            info!(
-                "We are configured for non-local Turnstile invocation but we do not yet have \"
-                  permission to invoke the outbound lambda. Defaulting to false."
-            );
-            Ok(false)
+    async fn validate_turnstile_token(&self, token: String) -> FieldResult<bool> {
+        let stage = std::env::var("TF_STAGE").unwrap_or_else(|_| "local".into());
+        let expected_hostname = match stage.as_str() {
+            "local" => None,
+            "staging" => Some(
+                std::env::var("TURNSTILE_EXPECTED_HOSTNAME")
+                    .ok()
+                    .filter(|host| !host.trim().is_empty())
+                    .ok_or_else(|| async_graphql::Error::new("Turnstile is not configured"))?,
+            ),
+            _ => return Ok(false),
         };
-        info!("Turnstile validation result: {:?}", response);
-        response
+
+        turnstile::validate_token(token, expected_hostname.as_deref())
+            .await
+            .map_err(|_| async_graphql::Error::new("Failed to validate Turnstile token"))
     }
 
     /// Adds a new subject heading to the global list.
