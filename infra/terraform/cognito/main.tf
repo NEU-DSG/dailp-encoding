@@ -23,6 +23,7 @@ provider "aws" {
 module "cognito" {
   source = "../modules/cognito"
 
-  name_prefix = "dailp-${local.release_config.environment}"
-  group_names = ["Editors", "Contributors"]
+  name_prefix       = "dailp-${local.release_config.environment}"
+  group_names       = ["Editors", "Contributors"]
+  allow_self_signup = true
 }
