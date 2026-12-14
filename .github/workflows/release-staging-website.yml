@@ -21,6 +21,7 @@ jobs:
       DAILP_AWS_REGION: us-east-1
       DAILP_USER_POOL: ${{ vars.STAGING_COGNITO_USER_POOL_ID }}
       DAILP_USER_POOL_CLIENT: ${{ vars.STAGING_COGNITO_CLIENT_ID }}
+      TURNSTILE_SITE_KEY: ${{ vars.STAGING_TURNSTILE_SITE_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
