@@ -9,7 +9,6 @@ pub async fn validate_token(token: String) -> Result<bool, anyhow::Error> {
     let client = Client::new();
 
     info!("Sending POST to SiteVerify API");
-    debug!("Payload: {:?}", params);
 
     let response = client
         .post(TURNSTILE_API)
@@ -22,7 +21,7 @@ pub async fn validate_token(token: String) -> Result<bool, anyhow::Error> {
     debug!("Status Code: {}", response.status());
 
     let body = response.text().await?;
-    debug!("Body Content: {}", body);
+
     let body_json = serde_json::from_str::<serde_json::Value>(&body)?;
 
     body_json["success"].as_bool().ok_or(anyhow::Error::msg(
