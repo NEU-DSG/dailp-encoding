@@ -123,3 +123,9 @@ resource "aws_secretsmanager_secret" "migration_database_url" {
   name_prefix = "${var.name}-migration-database-url-"
   description = "JSON password secret for the SQLx migration job"
 }
+
+resource "aws_secretsmanager_secret" "turnstile" {
+  count       = var.enable_turnstile ? 1 : 0
+  name        = "${var.name}-turnstile"
+  description = "Turnstile Siteverify key, populated outside Terraform"
+}

@@ -1,5 +1,6 @@
 
-name       = "dailp-staging"
+name             = "dailp-staging"
+enable_turnstile = true
 
 network = {
   vpc_cidr = "10.43.0.0/16"

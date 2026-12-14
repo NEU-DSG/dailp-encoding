@@ -35,6 +35,21 @@ resource "aws_iam_role_policy" "database_secret" {
   })
 }
 
+resource "aws_iam_role_policy" "turnstile_secret" {
+  count = var.turnstile == null ? 0 : 1
+  name  = "read-turnstile-secret"
+  role  = aws_iam_role.execution.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "secretsmanager:GetSecretValue"
+      Resource = var.turnstile.secret_arn
+    }]
+  })
+}
+
 resource "aws_ecs_task_definition" "graphql" {
   family                   = var.name
   requires_compatibilities = ["FARGATE"]
@@ -58,7 +73,7 @@ resource "aws_ecs_task_definition" "graphql" {
       protocol      = "tcp"
     }]
 
-    environment = [
+    environment = concat([
       { name = "TF_STAGE", value = var.stage },
       { name = "DAILP_AWS_REGION", value = var.cognito.region },
       { name = "DAILP_USER_POOL", value = var.cognito.user_pool_id },
@@ -66,8 +81,14 @@ resource "aws_ecs_task_definition" "graphql" {
       { name = "DATABASE_URL", value = "postgresql://dailp_app@${var.postgres_address}:5432/dailp" },
       { name = "PGSSLMODE", value = "verify-full" },
       { name = "PGSSLROOTCERT", value = "/etc/ssl/certs/rds-ca.pem" },
-    ]
-    secrets = [{ name = "PGPASSWORD", valueFrom = "${var.database_url_secret_arn}:password::" }]
+    ], var.turnstile == null ? [] : [
+      { name = "TURNSTILE_EXPECTED_HOSTNAME", value = var.turnstile.expected_hostname },
+    ])
+    secrets = concat([
+      { name = "PGPASSWORD", valueFrom = "${var.database_url_secret_arn}:password::" },
+    ], var.turnstile == null ? [] : [
+      { name = "TURNSTILE_SECRET_KEY", valueFrom = var.turnstile.secret_arn },
+    ])
   }])
 }
 
@@ -98,6 +119,7 @@ resource "aws_ecs_service" "graphql" {
     aws_lb_listener.https,
     aws_iam_role_policy_attachment.execution,
     aws_iam_role_policy.database_secret,
+    aws_iam_role_policy.turnstile_secret,
     aws_vpc_security_group_egress_rule.alb_to_task,
     aws_vpc_security_group_ingress_rule.task_from_alb,
     aws_vpc_security_group_egress_rule.task_to_database,

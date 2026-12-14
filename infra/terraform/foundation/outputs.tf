@@ -9,5 +9,6 @@ output "foundation" {
     rds_admin_secret_arn    = module.database.admin_secret_arn
     database_url_secret_arn = aws_secretsmanager_secret.app_database_url.arn
     migration_database_url_secret_arn = aws_secretsmanager_secret.migration_database_url.arn
+    turnstile_secret_arn              = one(aws_secretsmanager_secret.turnstile[*].arn)
   }
 }

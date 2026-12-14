@@ -17,6 +17,12 @@ variable "disposable" {
   default = false
 }
 
+variable "enable_turnstile" {
+  description = "Provision the Secrets Manager container for Turnstile verification. Set the secret value separately."
+  type        = bool
+  default     = false
+}
+
 variable "network" {
   type = object({
     vpc_cidr             = string

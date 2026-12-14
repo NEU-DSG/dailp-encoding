@@ -46,6 +46,11 @@ module "graphql-api" {
     user_pool_id = var.cognito_user_pool_id
     client_id    = var.cognito_client_id
   }
+
+  turnstile = var.foundation.turnstile_secret_arn == null ? null : {
+    secret_arn        = var.foundation.turnstile_secret_arn
+    expected_hostname = "staging.captainslog.website"
+  }
 }
 
 

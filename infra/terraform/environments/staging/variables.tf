@@ -13,6 +13,7 @@ variable "foundation" {
     postgres_address        = string
     database_security_group = string
     database_url_secret_arn = string
+    turnstile_secret_arn    = optional(string)
   })
 }
 
@@ -43,6 +44,7 @@ variable "cognito_client_id" {
     error_message = "Set TF_VAR_cognito_client_id to the staging Cognito app client ID."
   }
 }
+
 
 variable "image" {
   description = "GraphQL release image in ECR, pinned by digest."

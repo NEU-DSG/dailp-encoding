@@ -31,6 +31,15 @@ variable "cognito" {
   nullable = false
 }
 
+variable "turnstile" {
+  description = "Optional Turnstile verification configuration. ECS injects the secret value at task startup."
+  type = object({
+    secret_arn        = string
+    expected_hostname = string
+  })
+  default = null
+}
+
 variable "task_size" {
   type = object({
     cpu_units  = number
