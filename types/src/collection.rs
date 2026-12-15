@@ -1,7 +1,7 @@
 //! Provides types for defining and structuring edited collections.
 use uuid::Uuid;
 
-use crate::AnnotatedDoc;
+use crate::{auth::UserInfo, AnnotatedDoc};
 use {
     crate::async_graphql::{self, dataloader::DataLoader, Context, FieldResult, MaybeUndefined},
     crate::slugify,
@@ -91,6 +91,21 @@ pub enum CollectionSection {
     /// Credit
     #[graphql(name = "CREDIT")]
     Credit,
+}
+
+impl EditedCollection {
+    /// Visibility check based on what type of user is logged in as only editors,
+    /// contributors, and admins should be able to view hidden collections
+    pub fn visible_to(&self, context: &Context<'_>) -> bool {
+        !self.is_hidden || can_view_hidden_collections(context)
+    }
+}
+
+/// Whether the user making the current request may see hidden collections
+pub fn can_view_hidden_collections(context: &Context<'_>) -> bool {
+    context
+        .data_opt::<UserInfo>()
+        .map_or(false, UserInfo::can_view_hidden_collections)
 }
 
 #[async_graphql::ComplexObject]

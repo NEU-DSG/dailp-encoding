@@ -12,6 +12,18 @@ pub struct UserInfo {
     groups: Vec<UserGroup>,
 }
 
+impl UserInfo {
+    /// Checks that the user is a editor, contributor, or admin for seeing hidden collections
+    pub fn can_view_hidden_collections(&self) -> bool {
+        self.groups.iter().any(|g| {
+            matches!(
+                g,
+                UserGroup::Editors | UserGroup::Contributors | UserGroup::Administrators
+            )
+        })
+    }
+}
+
 /// serde deserialization struct for UserInfo.
 ///
 /// AWS Cognito JWTs will encode groups as an array of strings.
@@ -322,5 +334,28 @@ mod jwt_tests {
                 groups: vec![]
             }
         )
+    }
+}
+
+/// Testing that collections are only being sent if accessible given the logged in user
+#[cfg(test)]
+mod hidden_collection_tests {
+    use super::*;
+
+    fn user(groups: Vec<UserGroup>) -> UserInfo {
+        UserInfo {
+            id: Uuid::nil(),
+            email: String::new(),
+            groups,
+        }
+    }
+
+    #[test]
+    fn only_staff_can_view_hidden_collections() {
+        assert!(user(vec![UserGroup::Editors]).can_view_hidden_collections());
+        assert!(user(vec![UserGroup::Contributors]).can_view_hidden_collections());
+        assert!(user(vec![UserGroup::Administrators]).can_view_hidden_collections());
+        assert!(!user(vec![UserGroup::Readers]).can_view_hidden_collections());
+        assert!(!user(vec![]).can_view_hidden_collections());
     }
 }
