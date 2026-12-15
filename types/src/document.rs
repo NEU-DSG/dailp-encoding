@@ -138,7 +138,8 @@ impl AnnotatedDoc {
         Ok(context
             .data::<DataLoader<Database>>()?
             .load_one(EditedCollectionForDocument(self.meta.id.0))
-            .await?)
+            .await?
+            .filter(|c| c.visible_to(context)))
     }
 
     /// Images of each source document page, in order

@@ -40,11 +40,13 @@ impl Query {
         &self,
         context: &Context<'_>,
     ) -> FieldResult<Vec<EditedCollection>> {
-        Ok(context
+        let mut collections = context
             .data::<DataLoader<Database>>()?
             .loader()
             .all_edited_collections()
-            .await?)
+            .await?;
+        collections.retain(|c| c.visible_to(context));
+        Ok(collections)
     }
 
     async fn page_by_path(&self, context: &Context<'_>, path: String) -> FieldResult<Option<Page>> {
@@ -65,7 +67,8 @@ impl Query {
         Ok(context
             .data::<DataLoader<Database>>()?
             .load_one(dailp::EditedCollectionDetails(slug))
-            .await?)
+            .await?
+            .filter(|c| c.visible_to(context)))
     }
 
     /// Retrieves a chapter and its contents by its collection and chapter slug.
@@ -75,10 +78,28 @@ impl Query {
         collection_slug: String,
         chapter_slug: String,
     ) -> FieldResult<Option<CollectionChapter>> {
-        Ok(context
-            .data::<DataLoader<Database>>()?
+        let db = context.data::<DataLoader<Database>>()?;
+        let collection_slug = slugify_ltree(collection_slug);
+        if !dailp::can_view_hidden_collections(context) {
+            // the original chapter just checked for both collection name and slug so this does the same
+            let alt = if collection_slug.contains('-') {
+                collection_slug.replace('-', "_")
+            } else {
+                collection_slug.replace('_', "-")
+            };
+            let collections = db
+                .load_many([
+                    dailp::EditedCollectionDetails(collection_slug.clone()),
+                    dailp::EditedCollectionDetails(alt),
+                ])
+                .await?;
+            if collections.values().any(|c| c.is_hidden) {
+                return Ok(None);
+            }
+        }
+        Ok(db
             .loader()
-            .chapter(slugify_ltree(collection_slug), slugify_ltree(chapter_slug))
+            .chapter(collection_slug, slugify_ltree(chapter_slug))
             .await?)
     }
 
