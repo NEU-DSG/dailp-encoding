@@ -1,8 +1,9 @@
 import React, { useState } from "react"
 import { Helmet } from "react-helmet"
-import { navigate } from "vite-plugin-ssr/client/router"
+
 import * as Dailp from "src/graphql/dailp"
 import { CollectionSection } from "src/graphql/dailp"
+import { chapterRoute } from "src/routes"
 import Layout from "src/layout"
 
 interface NewDocumentForm {
@@ -93,13 +94,13 @@ const NewDocPage = () => {
       if (result.error) {
         setError(result.error.message)
       } else if (result.data?.addDocument) {
-        let res = result.data.addDocument
-        // Navigate to the newly created document
-        navigate(
-          `/collections/${res.collectionSlug.replace(
-            /_/g,
-            "-"
-          )}/${res.chapterSlug.replace(/_/g, "-")}`
+        const { collectionSlug, chapterSlug } = result.data.addDocument
+        // The mutation returns storage slugs; published URLs use dashes.
+        window.location.assign(
+          chapterRoute(
+            collectionSlug.replaceAll("_", "-"),
+            chapterSlug.replaceAll("_", "-")
+          )
         )
       }
     } catch (err) {
