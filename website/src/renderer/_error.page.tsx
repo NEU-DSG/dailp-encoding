@@ -4,25 +4,46 @@ import Link from "src/components/link"
 import * as Dailp from "src/graphql/dailp"
 import Layout from "src/layout"
 import { DailpPageContents } from "src/pages/dailp.page"
-import { useLocation } from "src/renderer/PageShell"
+import { CollectionProvider } from "src/pages/edited-collections/edited-collection-context"
+import { Page as EditedCollectionPage } from "src/pages/edited-collections/edited-collection.page"
+import { PageContextProvider, usePageContext } from "src/renderer/PageShell"
 
-/* import { EditablePageContents } from "../templates/editable-page" */
-
-/**
- Handle client-only routes for pages that haven't been statically renderered
- yet, or those only available to authenticated users.
- */
+// The static fallback has no route params for the requested URL.
 export const Page = () => {
-  const content = useHasMounted() ? <ClientPage /> : <NotFound />
-  return <Layout>{content}</Layout>
+  const hasMounted = useHasMounted()
+  const pageContext = usePageContext()
+  if (!hasMounted) {
+    return (
+      <Layout>
+        <noscript>
+          <NotFound />
+        </noscript>
+      </Layout>
+    )
+  }
+
+  const path = window.location.pathname.replace(/\/$/, "")
+  const collectionSlug = /^\/collections\/([a-z0-9_-]+)$/.exec(path)?.[1]
+  if (collectionSlug && collectionSlug !== "new") {
+    return (
+      <PageContextProvider
+        pageContext={{ ...pageContext, routeParams: { collectionSlug } }}
+      >
+        <CollectionProvider>
+          <EditedCollectionPage />
+        </CollectionProvider>
+      </PageContextProvider>
+    )
+  }
+
+  return (
+    <Layout>
+      <CmsPage path={path} />
+    </Layout>
+  )
 }
 
-const ClientPage = () => {
-  const location = useLocation()
-  const path = location.pathname.endsWith("/")
-    ? location.pathname.slice(0, -1)
-    : location.pathname
-
+const CmsPage = ({ path }: { path: string }) => {
   const [{ data, fetching }] = Dailp.usePageByPathQuery({
     variables: {
       path: path,

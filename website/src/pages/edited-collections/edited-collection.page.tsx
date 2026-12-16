@@ -5,6 +5,7 @@ import { UserRole, useUserRole } from "src/auth"
 import { Link } from "src/components"
 import { CollectionAuthGuard } from "src/components/collection-auth-guard"
 import * as Dailp from "src/graphql/dailp"
+import Layout from "src/layout"
 import { useRouteParams } from "src/renderer/PageShell"
 import { chapterRoute } from "src/routes"
 import * as util from "src/style/utils.css"
@@ -20,7 +21,7 @@ const EditedCollectionPage = () => {
   const userRole = useUserRole()
 
   const chapters = useChapters()
-  const [{ data: dailp }] = Dailp.useEditedCollectionsQuery()
+  const [{ data: dailp, fetching, error }] = Dailp.useEditedCollectionsQuery()
 
   let collection = dailp?.allEditedCollections.find(
     ({ slug }) => slug === collectionSlug
@@ -52,7 +53,17 @@ const EditedCollectionPage = () => {
     : null
 
   if (!collection) {
-    return null
+    return (
+      <Layout>
+        <main className={util.paddedCenterColumn}>
+          {fetching ? (
+            <p role="status">Loading collection...</p>
+          ) : (
+            <h1>{error ? "Could not load collection" : "Collection not found"}</h1>
+          )}
+        </main>
+      </Layout>
+    )
   }
 
   // Show loading state while determining user role

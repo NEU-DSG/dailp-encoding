@@ -1,10 +1,11 @@
 import React, { useState } from "react"
 import { Helmet } from "react-helmet"
-import { navigate } from "vite-plugin-ssr/client/router"
+import { useClient } from "urql"
 import { UserRole, useUser } from "src/auth"
 import { AuthGuard } from "src/components/auth-guard"
 import * as Dailp from "src/graphql/dailp"
 import Layout from "src/layout"
+import { collectionRoute } from "src/routes"
 import { uploadCollectionCoverToS3 } from "./utils"
 
 interface NewEditedCollectionForm {
@@ -23,6 +24,7 @@ const NewEditedCollectionPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [, addEditedCollection] = Dailp.useAddEditedCollectionMutation()
+  const client = useClient()
 
   const handleEditedCollectionSubmit = async (
     e: React.FormEvent<HTMLFormElement>
@@ -55,17 +57,30 @@ const NewEditedCollectionPage = () => {
         return
       }
 
-      if (result.data?.createEditedCollection) {
-        console.log(
-          "Successfully created collection with ID:",
-          result.data.createEditedCollection
-        )
-        // Navigate to the new collection or show success message
-        navigate(`/collections/${result.data.createEditedCollection}`)
-      } else {
-        console.log("No data returned from mutation")
-        setError("No data returned from mutation")
+      const id = result.data?.createEditedCollection
+      if (!id) {
+        setError("No collection ID returned from mutation.")
+        return
       }
+
+      const { data, error: lookupError } = await client
+        .query<Dailp.EditedCollectionsQuery>(
+          Dailp.EditedCollectionsDocument,
+          {},
+          { requestPolicy: "network-only" }
+        )
+
+      const collection = data?.allEditedCollections.find((item) => item.id === id)
+      if (lookupError || !collection) {
+        setError(
+          "Collection was created, but its URL could not be loaded. Check the collection list before submitting again."
+        )
+        return
+      }
+
+      // Open the canonical URL directly: new collections may not have a
+      // pre-rendered .pageContext.json file until the next website publish.
+      window.location.assign(collectionRoute(collection.slug))
     } catch (err) {
       console.error("Exception during mutation:", err)
       setError(
@@ -153,7 +168,7 @@ const NewEditedCollectionPage = () => {
             />
             <br />
             <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Creating Document..." : "Create Document"}
+              {isSubmitting ? "Creating collection..." : "Create collection"}
             </button>
           </form>
         </main>
