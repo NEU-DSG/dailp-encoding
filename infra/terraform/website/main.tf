@@ -58,6 +58,20 @@ resource "aws_cloudfront_distribution" "website" {
     origin_access_control_id = aws_cloudfront_origin_access_control.website.id
   }
 
+  custom_error_response {
+    error_code            = 403
+    response_code         = 200
+    response_page_path    = "/404.html"
+    error_caching_min_ttl = 0
+  }
+
+  custom_error_response {
+    error_code            = 404
+    response_code         = 200
+    response_page_path    = "/404.html"
+    error_caching_min_ttl = 0
+  }
+
   default_cache_behavior {
     target_origin_id       = "website"
     viewer_protocol_policy = "redirect-to-https"
