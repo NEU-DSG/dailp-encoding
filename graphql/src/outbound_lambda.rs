@@ -17,13 +17,11 @@ async fn main() -> Result<(), Error> {
     Ok(())
 }
 
-/// Calls external services from outside our VPC
+/// TODO deprecate calls external services from outside our VPC
 async fn handler(event: LambdaEvent<Value>) -> Result<bool, Error> {
     let payload = event.payload;
     let request: OutboundRequest = serde_json::from_value(payload)?;
-    info!("Handling outbound request: {:?}", request);
-    let token = request.data;
-    let response = validate_token(token).await.map_err(Into::into);
+    let response = validate_token(request.data, None).await.map_err(Into::into);
     info!("Sending response: {:?}", response);
     response
 }
