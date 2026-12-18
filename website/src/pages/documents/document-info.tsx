@@ -2,8 +2,8 @@ import "@reach/dialog/styles.css"
 import React, { Fragment, useEffect, useState } from "react"
 import { Helmet } from "react-helmet"
 import { unstable_Form as Form } from "reakit"
-import { useCredentials } from "src/auth"
-import { Link } from "src/components"
+import { UserRole, useCredentials, useUserRole } from "src/auth"
+import { IconButton, Link } from "src/components"
 import { useForm } from "src/edit-doc-data-form-context"
 import EditDocPanel, { EditButton } from "src/edit-doc-data-panel"
 import * as Dailp from "src/graphql/dailp"
@@ -21,7 +21,29 @@ import { EditingProvider, useEditing } from "./editing-context"
 export type TabSegment = Dailp.DocumentMetadataUpdate | Document
 export type Document = NonNullable<Dailp.AnnotatedDocumentQuery["document"]>
 
-export const DocumentInfo = ({ doc }: { doc: Document }) => {
+const alwaysIncludedFields = new Set([
+  "Title",
+  "Date Created",
+  "Creator",
+  "Contributors",
+  "Citation",
+])
+
+export const DocumentInfo = ({
+  doc,
+  selectedFields,
+}: {
+  doc: Document
+  selectedFields?: Set<string>
+}) => {
+  const showField = (key: string) =>
+    !selectedFields || alwaysIncludedFields.has(key) || selectedFields.has(key)
+  const empty = (label: string) => (
+    <>
+      <span className={styles.screenOnly}>{label}</span>
+      <span className={styles.printOnly}>--</span>
+    </>
+  )
   const [{ data }, reexecuteQuery] = Dailp.useDocumentDetailsQuery({
     variables: { slug: doc.slug! },
   })
@@ -30,9 +52,11 @@ export const DocumentInfo = ({ doc }: { doc: Document }) => {
   const { isEditing, setIsEditing } = useEditing()
   const [, updateDocument] = Dailp.useUpdateDocumentMetadataMutation()
 
-  const [citation, setCitation] = React.useState<string>(
-    "Format Not Yet Available."
-  )
+  // Define which roles have metadata editing permissions
+  const userRole = useUserRole()
+  const canEdit = userRole === UserRole.Editor || userRole === UserRole.Admin
+
+  const [citation, setCitation] = React.useState<string>("")
 
   // Initialize citation format from localStorage
   const [citeFormat, setCiteFormat] = React.useState(() => {
@@ -41,6 +65,12 @@ export const DocumentInfo = ({ doc }: { doc: Document }) => {
     }
     return "apa"
   })
+
+  // Success/failure message for editing metadata
+  const [message, setMessage] = React.useState<null | {
+    type: "success" | "error"
+    message: string
+  }>(null)
 
   const docData: Dailp.AnnotatedDoc = data?.document as Dailp.AnnotatedDoc
 
@@ -166,9 +196,19 @@ export const DocumentInfo = ({ doc }: { doc: Document }) => {
 
       await reexecuteQuery({ requestPolicy: "network-only" })
       setIsEditing(false)
+
+      setMessage({
+        type: "success",
+        message: "Document metadata updated successfully.",
+      })
     } catch (error) {
       console.error("Failed to update document:", error)
       setIsEditing(false)
+
+      setMessage({
+        type: "error",
+        message: "Failed to update document metadata.",
+      })
     }
   }
 
@@ -236,37 +276,46 @@ export const DocumentInfo = ({ doc }: { doc: Document }) => {
         <p className={styles.subtitle}>
           {/* {docData.uploadedAt && `Uploaded ${new Date(docData.uploadedAt).toLocaleDateString()}`}
           {docData.editedAt && ` • Last Edited ${new Date(docData.editedAt).toLocaleDateString()}`} */}
+          {canEdit && token && !isEditing && <EditButton />}
         </p>
       </div>
 
       <div className={styles.infoSection}>
-        <div className={styles.field}>
-          <div className={styles.label}>TITLE</div>
-          <div className={styles.value}>
-            {docData.title || "Title Not Yet Available."}
+        {showField("Title") && (
+          <div className={styles.field}>
+            <div className={styles.label}>TITLE</div>
+            <div className={styles.value}>
+              {docData.title || "Title Not Yet Available."}
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className={styles.field}>
-          <div className={styles.label}>DATE CREATED</div>
-          <div className={styles.value}>
-            {formatDate(docData.date) || "Date Not Available."}
+        {showField("Date Created") && (
+          <div className={styles.field}>
+            <div className={styles.label}>DATE CREATED</div>
+            <div className={styles.value}>
+              {formatDate(docData.date) || "Date Not Available."}
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className={styles.field}>
-          <div className={styles.label}>DOCUMENT TYPE</div>
-          <div className={styles.value}>
-            {docData.genre?.name || "Document Type Not Yet Available."}
+        {showField("Genre") && (
+          <div className={styles.field}>
+            <div className={styles.label}>DOCUMENT TYPE</div>
+            <div className={styles.value}>
+              {docData.genre?.name || "Document Type Not Yet Available."}
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className={styles.field}>
-          <div className={styles.label}>FORMAT</div>
-          <div className={styles.value}>
-            {docData.format?.name || iiifFormat}
+        {showField("Format") && (
+          <div className={styles.field}>
+            <div className={styles.label}>FORMAT</div>
+            <div className={styles.value}>
+              {docData.format?.name || iiifFormat}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* {docData.pages && (
           <div className={styles.field}>
@@ -275,30 +324,36 @@ export const DocumentInfo = ({ doc }: { doc: Document }) => {
           </div>
         )} */}
 
-        <div className={styles.field}>
-          <div className={styles.label}>CREATOR</div>
-          <div className={styles.value}>
-            {formatArray(docData.creators) || "Creator(s) Not Available."}
-          </div>
-        </div>
-
-        <div className={styles.field}>
-          <div className={styles.label}>CONTRIBUTORS</div>
-          <div className={styles.value}>
-            {formatContributors() || "Contributors Not Yet Available."}
-          </div>
-        </div>
-
-        {docData.sources && docData.sources.length > 0 && (
+        {showField("Creator") && (
           <div className={styles.field}>
-            <div className={styles.label}>SOURCE</div>
+            <div className={styles.label}>CREATOR</div>
             <div className={styles.value}>
-              <a href={docData.sources[0]!.link} className={styles.link}>
-                {docData.sources[0]!.link}
-              </a>
+              {formatArray(docData.creators) || "Creator(s) Not Available."}
             </div>
           </div>
         )}
+
+        {showField("Contributors") && (
+          <div className={styles.field}>
+            <div className={styles.label}>CONTRIBUTORS</div>
+            <div className={styles.value}>
+              {formatContributors() || "Contributors Not Yet Available."}
+            </div>
+          </div>
+        )}
+
+        {showField("Source") &&
+          docData.sources &&
+          docData.sources.length > 0 && (
+            <div className={styles.field}>
+              <div className={styles.label}>SOURCE</div>
+              <div className={styles.value}>
+                <a href={docData.sources[0]!.link} className={styles.link}>
+                  {docData.sources[0]!.link}
+                </a>
+              </div>
+            </div>
+          )}
 
         {/* {docData.doi && (
           <div className={styles.field}>
@@ -311,35 +366,43 @@ export const DocumentInfo = ({ doc }: { doc: Document }) => {
           </div>
         )} */}
 
-        <div className={styles.field}>
-          <div className={styles.label}>KEYWORDS</div>
-          <div className={styles.value}>
-            {formatArray(docData.keywords) || "Keywords Not Yet Available."}
+        {showField("Keywords") && (
+          <div className={styles.field}>
+            <div className={styles.label}>KEYWORDS</div>
+            <div className={styles.value}>
+              {formatArray(docData.keywords) || "Keywords Not Yet Available."}
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className={styles.field}>
-          <div className={styles.label}>SUBJECT HEADINGS</div>
-          <div className={styles.value}>
-            {formatArray(docData.subjectHeadings) ||
-              "Subject Headings Not Yet Available."}
+        {showField("Subject Headings") && (
+          <div className={styles.field}>
+            <div className={styles.label}>SUBJECT HEADINGS</div>
+            <div className={styles.value}>
+              {formatArray(docData.subjectHeadings) ||
+                "Subject Headings Not Yet Available."}
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className={styles.field}>
-          <div className={styles.label}>LANGUAGES</div>
-          <div className={styles.value}>
-            {formatArray(docData.languages) || "Languages Not Yet Available."}
+        {showField("Languages") && (
+          <div className={styles.field}>
+            <div className={styles.label}>LANGUAGES</div>
+            <div className={styles.value}>
+              {formatArray(docData.languages) || "Languages Not Yet Available."}
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className={styles.field}>
-          <div className={styles.label}>SPATIAL COVERAGE</div>
-          <div className={styles.value}>
-            {formatArray(docData.spatialCoverage) ||
-              "Spatial Coverage Not Yet Available."}
+        {showField("Spatial Coverage") && (
+          <div className={styles.field}>
+            <div className={styles.label}>SPATIAL COVERAGE</div>
+            <div className={styles.value}>
+              {formatArray(docData.spatialCoverage) ||
+                "Spatial Coverage Not Yet Available."}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className={styles.field}>
           <div className={styles.label}>ASSOCIATED PEOPLE</div>
@@ -348,8 +411,7 @@ export const DocumentInfo = ({ doc }: { doc: Document }) => {
               "Associated People Not Yet Available."}
           </div>
         </div>
-
-        <CitationField citation={citation} />
+        {showField("Citation") && <CitationField citation={citation} />}
       </div>
     </div>
   )
@@ -359,14 +421,7 @@ export const DocumentInfo = ({ doc }: { doc: Document }) => {
       {/* If the user is logged in, then display an edit button on the word
   panel along with its corresponding formatted header. Otherwise, display
   the normal word panel. */}
-      {token ? (
-        <>
-          {!isEditing && <>{metadataDisplay}</>}
-          <EditButton />
-        </>
-      ) : (
-        <>{metadataDisplay}</>
-      )}
+      {!isEditing && metadataDisplay}
 
       {isEditing ? (
         <EditDocumentModal
@@ -386,6 +441,39 @@ export const DocumentInfo = ({ doc }: { doc: Document }) => {
   return (
     <Fragment>
       {panel}
+
+      {message && (
+        <div className={styles.globalMessageOverlay}>
+          <div
+            className={`${styles.globalMessageBox} ${
+              message.type === "success" ? styles.success : styles.error
+            }`}
+          >
+            <span>{message.message}</span>
+
+            <IconButton
+              className={styles.messageCloseButton}
+              onClick={() => setMessage(null)}
+              aria-label="Close message"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </IconButton>
+          </div>
+        </div>
+      )}
 
       {docData.sources && docData.sources.length > 0 ? (
         <section className={fullWidth}>
