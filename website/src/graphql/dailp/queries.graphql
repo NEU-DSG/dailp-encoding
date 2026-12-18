@@ -165,6 +165,10 @@ fragment DocFormFields on AnnotatedDoc {
     id
     name
   }
+  associatedPeople {
+    id
+    name
+  }
 }
 
 query AllSubjectHeadings {
@@ -434,6 +438,10 @@ query DocumentDetails($slug: String!) {
       status
     }
     creators {
+      id
+      name
+    }
+    associatedPeople {
       id
       name
     }
