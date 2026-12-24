@@ -770,11 +770,11 @@ export const BookmarkButton = (props: {
     Dailp.useRemoveBookmarkMutation()
 
   // Controls whether bookmark confirmation message is shown
-  const [showMessage, setShowMessage] = React.useState(false) // Hidden by default
+  const [showMessage, setShowMessage] = useState(false) // Hidden by default
 
   const handleAdd = async () => {
-    await addBookmarkMutation({ documentId: props.documentId })
-    setShowMessage(true)
+    const result = await addBookmarkMutation({ documentId: props.documentId })
+    if (!result.error) setShowMessage(true)
   }
 
   const handleRemove = async () => {
@@ -821,6 +821,9 @@ export const BookmarkButton = (props: {
               <p className={css.messageText}>
                 Bookmark added! You can find your bookmarks in your dashboard.
               </p>
+              <p className={css.messageSubtext}>
+                Go to Dashboard now? (This will open a new tab.)
+              </p>
 
               <div className={css.messageButtonGroup}>
                 <a
@@ -828,6 +831,7 @@ export const BookmarkButton = (props: {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.actionButton}
+                  aria-label="Go to Dashboard (opens in a new tab)"
                 >
                   Go to Dashboard
                 </a>

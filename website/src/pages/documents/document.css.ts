@@ -421,6 +421,14 @@ export const closeButton = style({
     transform: "scale(1.02)",
   },
 })
+
+export const messageSubtext = style({
+  fontSize: "18px",
+  fontFamily: fonts.body,
+  color: "#4E4E4E",
+  marginBottom: "16px",
+})
+
 export const printSectionHeading = style({
   display: "none",
   "@media": {
