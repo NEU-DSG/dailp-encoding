@@ -1,3 +1,4 @@
+import "@fontsource/charis-sil/400.css"
 import { DialogContent, DialogOverlay } from "@reach/dialog"
 import "@reach/dialog/styles.css"
 import React, { useEffect, useState } from "react"
@@ -48,6 +49,7 @@ import { useScrollableTabState } from "src/scrollable-tabs"
 import { AnnotatedForm, DocumentPage } from "src/segment"
 import { mediaQueries } from "src/style/constants"
 import { BasicMorphemeSegment, LevelOfDetail } from "src/types"
+import * as styles from "../../components/homepage-header.css"
 import PageImages from "../../page-image"
 import * as pageImageCss from "../../page-image.css"
 import * as css from "./document.css"
@@ -767,6 +769,19 @@ export const BookmarkButton = (props: {
   const [removeBookmarkMutationResult, removeBookmarkMutation] =
     Dailp.useRemoveBookmarkMutation()
 
+  // Controls whether bookmark confirmation message is shown
+  const [showMessage, setShowMessage] = useState(false) // Hidden by default
+
+  const handleAdd = async () => {
+    const result = await addBookmarkMutation({ documentId: props.documentId })
+    if (!result.error) setShowMessage(true)
+  }
+
+  const handleRemove = async () => {
+    await removeBookmarkMutation({ documentId: props.documentId })
+    setShowMessage(false)
+  }
+
   return (
     <>
       {props.isBookmarked ? (
@@ -775,9 +790,7 @@ export const BookmarkButton = (props: {
           <IconTextButton
             icon={<MdOutlineBookmarkRemove />}
             className={css.BookmarkButton}
-            onClick={() => {
-              removeBookmarkMutation({ documentId: props.documentId })
-            }}
+            onClick={handleRemove}
           >
             Un-Bookmark
           </IconTextButton>
@@ -786,12 +799,48 @@ export const BookmarkButton = (props: {
         <IconTextButton
           icon={<MdOutlineBookmarkAdd />}
           className={css.BookmarkButton}
-          onClick={() => {
-            addBookmarkMutation({ documentId: props.documentId })
-          }}
+          onClick={handleAdd}
         >
           Bookmark
         </IconTextButton>
+      )}
+
+      {showMessage && (
+        <div
+          className={css.messageOverlay}
+          onClick={() => setShowMessage(false)}
+        >
+          <div className={css.messageBox} onClick={(e) => e.stopPropagation()}>
+            <div className={css.messageContent}>
+              <p className={css.messageText}>
+                Bookmark added! You can find your bookmarks in your dashboard.
+              </p>
+              <p className={css.messageSubtext}>
+                Go to Dashboard now? (This will open a new tab.)
+              </p>
+
+              <div className={css.messageButtonGroup}>
+                <a
+                  href="/dashboard"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.actionButton}
+                  aria-label="Go to Dashboard (opens in a new tab)"
+                >
+                  Go to Dashboard
+                </a>
+
+                <Button
+                  className={css.closeButton}
+                  onClick={() => setShowMessage(false)}
+                  aria-label="Close message"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </>
   )
