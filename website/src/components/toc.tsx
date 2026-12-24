@@ -8,12 +8,12 @@ import {
 } from "src/pages/edited-collections/edited-collection-context"
 import { useRouteParams } from "src/renderer/PageShell"
 import { chapterRoute } from "src/routes"
-import { DropdownToggle } from "./dropdown-toggle"
 import {
   NumberedChapter,
   assignNumbers,
   filterNumberedChapters,
 } from "src/utils/toc"
+import { DropdownToggle } from "./dropdown-toggle"
 import Link from "./link"
 import * as css from "./toc.css"
 
@@ -27,8 +27,8 @@ type TOCProps = {
 // When a user is typing in a requested chapter, this takes over a section
 // and genrates the list of filtered chapters
 const FilteredTOC = ({ chapterTuple }: { chapterTuple: NumberedChapter[] }) => {
-  const { collectionSlug } = useRouteParams()
-  const { onSelect, onToggle, isSelected, lastSelected } = useFunctions()
+  const { collectionSlug, chapterSlug } = useRouteParams()
+  const { onSelect } = useFunctions()
 
   return (
     <ul className={css.filteredList}>
@@ -36,7 +36,9 @@ const FilteredTOC = ({ chapterTuple }: { chapterTuple: NumberedChapter[] }) => {
         <li key={chapter.slug} className={css.filteredListItem}>
           <Link
             href={chapterRoute(collectionSlug!, chapter.slug)}
-            className={lastSelected(chapter) ? css.selectedLink : css.link}
+            className={
+              chapter.slug === chapterSlug ? css.selectedLink : css.link
+            }
             onClick={() => onSelect(chapter)}
           >
             {index}. {chapter.title}
@@ -169,7 +171,7 @@ const TOC = ({
 }: TOCProps) => {
   const { collectionSlug, chapterSlug } = useRouteParams()
 
-  const { onSelect, isSelected, lastSelected } = useFunctions()
+  const { onSelect, onToggle, isSelected } = useFunctions()
 
   // Returns if current route chapter is a subchapter with parent to fix issue with
   // children not being displayed when active
@@ -204,14 +206,15 @@ const TOC = ({
           prefix.length === 0
             ? listStyle
             : section === CollectionSection.Body
-              ? css.nestedList
-              : css.nestedOrderedList
+            ? css.nestedList
+            : css.nestedOrderedList
         }
       >
         {chapters.map((item, i) => {
           const number = [...prefix, i + 1].join(".")
           const isExpanded = isSelected(item) || isActiveParent(item)
           const hasChildren = !!item.children?.length
+          const isCurrent = item.slug === chapterSlug
 
           return (
             <li key={item.slug} className={listItemStyle}>
@@ -224,19 +227,20 @@ const TOC = ({
                   <span className={css.number}>{number}</span>
                 )}
                 <div
-                  ref={lastSelected(item) ? selectedRef : undefined}
+                  ref={isCurrent ? selectedRef : undefined}
                   className={[
                     css.linkGroup,
-                    lastSelected(item) ? css.selectedRow : "",
+                    isCurrent ? css.selectedRow : "",
                   ].join(" ")}
                 >
                   <Link
                     href={chapterRoute(collectionSlug!, item.slug)}
-                    className={lastSelected(item) ? css.selectedLink : css.link}
+                    className={isCurrent ? css.selectedLink : css.link}
                     onClick={() => onSelect(item)}
                   >
                     {item.title}
                   </Link>
+
                   {hasChildren && !isFiltering ? (
                     <DropdownToggle
                       label=""
