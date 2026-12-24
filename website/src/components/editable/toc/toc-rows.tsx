@@ -103,8 +103,8 @@ export const ChapterRow = ({
             chapter.isNew
               ? css.chapterRow.draft
               : snapshot.isDragging
-              ? css.chapterRow.dragging
-              : css.chapterRow.default
+                ? css.chapterRow.dragging
+                : css.chapterRow.default
           }
         >
           <div className={css.chapterRowContent} {...provided.dragHandleProps}>

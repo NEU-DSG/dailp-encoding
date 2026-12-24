@@ -202,6 +202,8 @@ export const errorBanner = style({
   backgroundColor: "#ffe6e6",
   color: "#a50e0e",
   fontSize: "14px",
+})
+
 // Cancel confirmation styles
 export const messageTitle = style({
   fontSize: "36px",

@@ -101,8 +101,8 @@ export const EditableToc = ({ collectionSlug }: { collectionSlug: string }) => {
       sectionKey === "intro"
         ? CollectionSection.Intro
         : sectionKey === "body"
-        ? CollectionSection.Body
-        : CollectionSection.Credit
+          ? CollectionSection.Body
+          : CollectionSection.Credit
 
     const parent = parentId
       ? utils.getChapterById(chaptersBySection[sectionKey], parentId)
@@ -365,8 +365,8 @@ export const EditableToc = ({ collectionSlug }: { collectionSlug: string }) => {
                 sectionKey === "intro"
                   ? "Intro"
                   : sectionKey === "body"
-                  ? "Body"
-                  : "Credit"
+                    ? "Body"
+                    : "Credit"
 
               const chapters = chaptersBySection[sectionKey]
 

@@ -60,7 +60,6 @@ const AccountActionsMenu = (p: { groups?: readonly Dailp.UserGroup[] }) => {
   )
 }
 
-
 export const LoginHeaderButton = ({
   className,
 }: { className?: string } = {}) => {

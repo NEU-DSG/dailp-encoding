@@ -200,6 +200,8 @@ export const success = style({
 
 export const error = style({
   borderLeft: "6px solid #e74c3c",
+})
+
 export const screenOnly = style({
   "@media": {
     print: { display: "none" },
