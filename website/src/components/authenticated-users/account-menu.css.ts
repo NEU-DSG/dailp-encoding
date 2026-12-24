@@ -56,3 +56,9 @@ export const accountInfo = style([
     borderRightStyle: "solid",
   },
 ])
+
+export const loggedInActions = style({
+  display: "flex",
+  alignItems: "center",
+  gap: "0.5em",
+})

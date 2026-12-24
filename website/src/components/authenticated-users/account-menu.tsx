@@ -8,6 +8,7 @@ import * as Dailp from "src/graphql/dailp"
 import Link from "../link"
 import { subtleButton } from "../subtle-button.css"
 import * as css from "./account-menu.css"
+import { DashboardButton } from "../dashboard-button"
 
 /**
  * Displays a list of actions for a signed in user.
@@ -60,10 +61,10 @@ const AccountActionsMenu = (p: { groups?: readonly Dailp.UserGroup[] }) => {
   )
 }
 
-
 export const LoginHeaderButton = ({
   className,
-}: { className?: string } = {}) => {
+  color,
+}: { className?: string; color?: string } = {}) => {
   const [isClient, setIsClient] = useState(false)
   const token = useCredentials()
 
@@ -83,7 +84,10 @@ export const LoginHeaderButton = ({
   return (
     <div className={loginHeader}>
       {token ? (
-        <AccountMenu />
+        <div className={css.loggedInActions}>
+          <AccountMenu />
+          <DashboardButton color={color} />
+        </div>
       ) : (
         <Link href="/auth/login" className={className}>
           Log in
