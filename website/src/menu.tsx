@@ -158,7 +158,7 @@ export const MobileNav = (p: { menuID: number }) => {
   if (!menuItems) {
     return null
   }
-  const isTopLevel = (a: typeof menuItems[0]) =>
+  const isTopLevel = (a: (typeof menuItems)[0]) =>
     !menuItems?.some((b) => b?.items?.some((b) => b?.path === a?.path))
 
   return (

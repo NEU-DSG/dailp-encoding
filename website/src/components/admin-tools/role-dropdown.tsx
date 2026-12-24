@@ -9,8 +9,10 @@ const userRoles: { value: UserGroup; label: string }[] = [
   { value: UserGroup.Administrators, label: "Admin" },
 ]
 
-interface RoleDropdownProps
-  extends Omit<React.ComponentProps<"select">, "onChange" | "value"> {
+interface RoleDropdownProps extends Omit<
+  React.ComponentProps<"select">,
+  "onChange" | "value"
+> {
   value: UserGroup
   onChange: (role: UserGroup) => void
 }
