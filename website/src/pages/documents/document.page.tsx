@@ -790,10 +790,7 @@ export const BookmarkButton = (props: {
           <IconTextButton
             icon={<MdOutlineBookmarkRemove />}
             className={css.BookmarkButton}
-            onClick={() => {
-              removeBookmarkMutation({ documentId: props.documentId })
-              setShowMessage(false)
-            }}
+            onClick={handleRemove}
           >
             Un-Bookmark
           </IconTextButton>
@@ -802,10 +799,7 @@ export const BookmarkButton = (props: {
         <IconTextButton
           icon={<MdOutlineBookmarkAdd />}
           className={css.BookmarkButton}
-          onClick={() => {
-            addBookmarkMutation({ documentId: props.documentId })
-            setShowMessage(true) // Show bookmark confirmation message
-          }}
+          onClick={handleAdd}
         >
           Bookmark
         </IconTextButton>
