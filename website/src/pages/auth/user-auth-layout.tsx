@@ -42,8 +42,6 @@ export const UserAuthPageTemplate = (props: {
   )
 }
 
-
-
 /// User Auth page form components
 interface FormFieldsType {
   form: unstable_FormStateReturn<any | undefined>
