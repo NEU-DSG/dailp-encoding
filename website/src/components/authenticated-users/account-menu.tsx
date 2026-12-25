@@ -2,9 +2,9 @@ import React, { useEffect, useState } from "react"
 import { Popover, PopoverDisclosure, usePopoverState } from "reakit"
 import { useCredentials, useUser } from "src/auth"
 import { Environment, deploymentEnvironment } from "src/env"
+import * as Dailp from "src/graphql/dailp"
 import { loginHeader } from "src/pages/auth/user-auth.css"
 import { CleanButton } from "../button"
-import * as Dailp from "src/graphql/dailp"
 import Link from "../link"
 import { subtleButton } from "../subtle-button.css"
 import * as css from "./account-menu.css"
@@ -59,7 +59,6 @@ const AccountActionsMenu = (p: { groups?: readonly Dailp.UserGroup[] }) => {
     </div>
   )
 }
-
 
 export const LoginHeaderButton = ({
   className,
