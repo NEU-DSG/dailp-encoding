@@ -8,12 +8,12 @@ import {
 } from "src/pages/edited-collections/edited-collection-context"
 import { useRouteParams } from "src/renderer/PageShell"
 import { chapterRoute } from "src/routes"
-import { DropdownToggle } from "./dropdown-toggle"
 import {
   NumberedChapter,
   assignNumbers,
   filterNumberedChapters,
 } from "src/utils/toc"
+import { DropdownToggle } from "./dropdown-toggle"
 import Link from "./link"
 import * as css from "./toc.css"
 
@@ -193,8 +193,8 @@ const TOC = ({
           prefix.length === 0
             ? listStyle
             : section === CollectionSection.Body
-              ? css.nestedList
-              : css.nestedOrderedList
+            ? css.nestedList
+            : css.nestedOrderedList
         }
       >
         {chapters.map((item, i) => {
