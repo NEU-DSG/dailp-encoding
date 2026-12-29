@@ -26,6 +26,32 @@ export const color = {
   actionDanger: palette.colors.hexB72D3B,
   actionNeutral: palette.colors.hex6C757D,
 
+  // Filled button for irreversible actions (e.g., discarding edits)
+  actionDestructive: {
+    base: palette.colors.hexD32F2F,
+    hover: palette.colors.hexB40000,
+  },
+
+  // Outlined button that fills on hover (e.g., "Keep editing")
+  actionOutline: {
+    text: palette.colors.hex4E4E4E,
+    border: palette.colors.hex3B3B3B,
+    hoverBg: palette.colors.hex3B3B3B,
+  },
+
+  // "New collection" button on the homepage
+  actionCreate: palette.colors.hex007BFF,
+
+  // Cancel, submit, and close buttons in dialogs
+  dialogAction: {
+    border: palette.colors.hex5C3B37,
+    submitBg: palette.colors.hex415373,
+    closeBg: palette.colors.hex965F5A,
+  },
+
+  // Icon shown while recording audio
+  recordIndicator: palette.colors.hexEB606E,
+
   actionMetadataEdit: {
     base: palette.colors.hex497CC7,
     hover: palette.colors.hex3867AD,
@@ -44,6 +70,10 @@ export const color = {
     subtle: palette.colors.hexF9F9F9,
     overlayLight: palette.colors.hexCFCDCD_alpha65,
     overlayDark: palette.colors.hex000000_alpha20,
+    overlayModal: palette.colors.hex000000_alpha50,
+    overlayModalStrong: palette.colors.hex000000_alpha60,
+    transparent: palette.colors.hex000000_alpha0,
+    printCallout: palette.colors.hexF0F0F0_alpha82,
   },
 
   text: {
@@ -57,6 +87,17 @@ export const color = {
     successBg: palette.colors.hexF0FFF4,
     errorText: palette.colors.hexB00020,
     errorBg: palette.colors.hexFFEBEE,
+
+    // Left border accents for status messages
+    successAccent: palette.colors.hex2ECC71,
+    errorAccent: palette.colors.hexE74C3C,
+
+    // Banners in forms and modals
+    successBannerText: palette.colors.hex137333,
+    successBannerBg: palette.colors.hexE6FFED,
+    errorBannerText: palette.colors.hexA50E0E,
+    errorBannerBg: palette.colors.hexFFE6E6,
+    errorBannerBorder: palette.colors.hexFF9999,
   },
 
   tagNewBg: palette.colors.hexDFEFFE,
@@ -216,6 +257,26 @@ export const fontSize = {
 
   tiny: palette.fontSizes.rem0_8,
   small: palette.fontSizes.rem0_9,
+
+  siteTitle: palette.fontSizes.rem2_5,
+  dialogTitle: palette.fontSizes.px36,
+  controlLabel: palette.fontSizes.rem0_85,
+  controlText: palette.fontSizes.rem0_75,
+
+  // Font sizes relative to the parent element's font size
+  relativeSmall: palette.fontSizes.em0_85,
+  relativeBase: palette.fontSizes.em1,
+}
+
+export const printFontSize = {
+  body: palette.fontSizes.pt10,
+  syllabary: palette.fontSizes.pt12,
+  annotation: palette.fontSizes.pt10_67,
+  infoTitle: palette.fontSizes.px19,
+  infoSubtitle: palette.fontSizes.px8,
+  sectionHeading: palette.fontSizes.rem1_158,
+  breadcrumb: palette.fontSizes.rem1_105,
+  glossaryHeading: palette.fontSizes.rem1_05,
 }
 
 export const layers = {

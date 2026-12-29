@@ -18,12 +18,15 @@ export const palette = {
     hexFFFFFF: "#FFFFFF", // also "white" and "#ffffffff"
     hexFFFFFF_alpha20: rgba("#FFFFFF", 0.2), // rgba(255, 255, 255, 0.2)
     hexFFFFFF_alpha65: rgba("#FFFFFF", 0.65), // rgba(255, 255, 255, 0.65)
+    hexFFFFFF_dark10: darken(0.1, "#FFFFFF"), // darken(0.1, "white")
     hexFBF6EC: "#FBF6EC",
     hexFBF6EC_dark10: darken(0.1, "#FBF6EC"),
     hexEEEEEE: "#EEEEEE",
     hexFAFAFA: "#FAFAFA",
+    hexE6FFED: "#E6FFED",
 
     // Black
+    hex000000_alpha0: rgba("#000000", 0), // rgba(0, 0, 0, 0)
     hex000000: "#000000", // also "#000000ff"
     hex000000_alpha10: rgba("#000000", 0.1), // rgba(0, 0, 0, 0.1)
     hex000000_alpha15: rgba("#000000", 0.15), // rgba("black", 0.15)
@@ -31,9 +34,12 @@ export const palette = {
     hex000000_alpha25: rgba("#000000", 0.25), // rgba(0, 0, 0, 0.25)
     hex000000_alpha30: rgba("#000000", 0.3), // rgba(0, 0, 0, 0.3)
     hex000000_alpha40: rgba("#000000", 0.4), // rgba(0, 0, 0, 0.4)
+    hex000000_alpha50: rgba("#000000", 0.5), // rgba(0, 0, 0, 0.5)
+    hex000000_alpha60: rgba("#000000", 0.6), // rgba(0, 0, 0, 0.6)
     hex000000_alpha95: rgba("#000000", 0.95), // rgba("black", 0.95)
     hex333333: "#333333", // also "#333"
     hex222D3D: "#222D3D",
+    hex3B3B3B: "#3B3B3B",
 
     // Gray
     hex808080: "#808080", // also "gray" and "grey"
@@ -46,6 +52,7 @@ export const palette = {
     hexCFCDCD_alpha65: rgba("#CFCDCD", 0.65), // rgba(207, 205, 205, 0.65)
     hexF0F0F0: "#F0F0F0",
     hexF0F0F0_alpha90: rgba("#F0F0F0", 0.9), // rgba(240, 240, 240, 0.9)
+    hexF0F0F0_alpha82: "#F0F0F0D1", // 8-digit hex, D1 is about 82% opacity
     hexECECEC: "#ECECEC",
     hexAAAAAA: "#AAAAAA", // also "#aaa"
     hex555555: "#555555", // also "#555"
@@ -56,11 +63,14 @@ export const palette = {
     hex6C757D: "#6C757D",
     hex585858: "#585858",
     hex444444: "#444444",
+    hex4E4E4E: "#4E4E4E",
     hexD7D7D7: "#D7D7D7", // also "#d7d7d7ff"
 
     // Blue
     hexA4B3D1: "#A4B3D1",
     hex405372: "#405372",
+    hex405372_dark10: darken(0.1, "#405372"),
+    hex415373: "#415373",
     hex497CC7: "#497CC7",
     hex3867AD: "#3867AD",
     hex0771D4: "#0771D4",
@@ -70,12 +80,15 @@ export const palette = {
     hexE8F2FF: "#E8F2FF",
     hexC6DDFF: "#C6DDFF",
     hexC3E0EE: "#C3E0EE",
+    hex007BFF: "#007BFF",
 
     // Brown
     hex5C3A37: "#5C3A37",
+    hex5C3B37: "#5C3B37",
     hex8D6660: "#8D6660",
     hexAD7D77: "#AD7D77",
     hex823E2D: "#823E2D",
+    hex965F5A: "#965F5A",
 
     // Red
     hexFF0000: "#FF0000", // also "red"
@@ -83,53 +96,82 @@ export const palette = {
     hex9D2832_dark20: darken(0.2, "#9D2832"),
     hexB72D3B: "#B72D3B",
     hexB00020: "#B00020",
+    hex9F4C43: "#9F4C43",
+    hexD32F2F: "#D32F2F",
+    hexB40000: "#B40000",
+    hexA50E0E: "#A50E0E",
+    hexE74C3C: "#E74C3C",
+    hexEB606E: "#EB606E",
+    hexFF9999: "#FF9999",
     hex800000: "#800000", // also "maroon"
 
     // Orange
     hexE6B469: "#E6B469",
     hexF7EEED_alpha80: rgba("#F7EEED", 0.8), // rgba(247, 238, 237, 0.8)
+    hexF7EEED: "#F7EEED",
+    hexF7EEED_dark10: darken(0.1, "#F7EEED"),
     hexF0D6C1: "#F0D6C1",
 
     // Green
     hex28A745: "#28A745",
+    hex137333: "#137333",
+    hex2ECC71: "#2ECC71",
     hexF0FFF4: "#F0FFF4",
     hexC3EEDE: "#C3EEDE",
 
     // Pink
     hexFFEBEE: "#FFEBEE",
+    hexFFE6E6: "#FFE6E6",
+
+    // Purple
+    hex85586F: "#85586F",
   },
 
   fontSizes: {
     // Px
+    px8: "8px",
     px10: "10px", // also 10
     px11: "11px", // also 11
     px12: "12px", // also 12
     px14: "14px", // also 14
     px16: "16px",
     px18: "18px",
+    px19: "19px", // root font size
     px20: "20px",
     px24: "24px",
     px28: "28px",
+    px36: "36px",
 
     // Rem
     rem0_7: "0.7rem",
+    rem0_75: "0.75rem",
     rem0_8: "0.8rem",
+    rem0_85: "0.85rem",
     rem0_875: "0.875rem",
     rem0_9: "0.9rem",
     rem0_95: "0.95rem",
     rem1: "1rem",
+    rem1_05: "1.05rem",
     rem1_1: "1.1rem",
+    rem1_105: "1.105rem",
     rem1_15: "1.15rem",
+    rem1_158: "1.158rem",
     rem1_25: "1.25rem",
     rem1_3: "1.3rem",
     rem1_6: "1.6rem",
+    rem2_5: "2.5rem",
     rem5: "5rem",
 
     // Em
     em0_8: "0.8em",
+    em0_85: "0.85em",
+    em1: "1em",
 
     // Pt
+    pt10: "10pt",
+    pt10_67: "10.67pt",
     pt11_5: "11.5pt",
+    pt12: "12pt",
 
     // Relative
     larger: "larger",
