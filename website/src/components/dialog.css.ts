@@ -7,7 +7,7 @@ import {
   space,
   thickness,
   vspace,
-} from "src/style/constants"
+} from "src/style/design-tokens"
 
 export const backdrop = style({
   position: "fixed",
