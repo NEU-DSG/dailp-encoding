@@ -1,6 +1,6 @@
 import Typography from "typography"
-import { colors, fonts, rootFontSize } from "./app-theme-contract.css"
 import { palette } from "./palette"
+import { colors, fonts, rootFontSize } from "./theme-contract.css"
 
 export { rootFontSize, fonts, colors }
 
@@ -22,6 +22,16 @@ export const color = {
     base: palette.colors.hex405372,
     hover: palette.colors.hex6F85A9,
   },
+
+  // Accent areas (e.g., secondary buttons, highlighted panels, the footer)
+  accent: {
+    base: palette.colors.hexF7EEED,
+    dark: palette.colors.hexF7EEED_dark10,
+    contrast: palette.colors.hex9F4C43,
+  },
+
+  // Keyboard focus outline
+  focus: palette.colors.hex85586F,
 
   actionDanger: palette.colors.hexB72D3B,
   actionNeutral: palette.colors.hex6C757D,
@@ -57,7 +67,7 @@ export const color = {
     hover: palette.colors.hex3867AD,
   },
 
-  link: palette.colors.hex4A90E2,
+  link: palette.colors.hex405372,
 
   border: {
     default: palette.colors.hexCCCCCC,
@@ -67,6 +77,7 @@ export const color = {
 
   background: {
     surface: palette.colors.hexFFFFFF,
+    surfaceDark: palette.colors.hexE0E0E0,
     subtle: palette.colors.hexF9F9F9,
     overlayLight: palette.colors.hexCFCDCD_alpha65,
     overlayDark: palette.colors.hex000000_alpha20,
@@ -80,6 +91,8 @@ export const color = {
     primary: palette.colors.hex333333,
     secondary: palette.colors.hex666666,
     muted: palette.colors.hexAAAAAA,
+    heading: palette.colors.hex9F4C43,
+    inverse: palette.colors.hexFFFFFF,
   },
 
   status: {
@@ -108,6 +121,13 @@ export const color = {
     hiddenBorder: palette.colors.hexCCCCCC,
     hiddenText: palette.colors.hex666666,
   },
+}
+
+export const fontFamily = {
+  ui: palette.fontFamilies.quattrocentoSans,
+  body: palette.fontFamilies.charisSilDigohweli,
+  cherokee: palette.fontFamilies.digohweliCharisSil,
+  smallCaps: palette.fontFamilies.charisSil,
 }
 
 export const fontWeight = {
