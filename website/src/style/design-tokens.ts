@@ -1,8 +1,10 @@
 import Typography from "typography"
+import { colors, fonts } from "./app-theme-contract.css"
 import { palette } from "./palette"
-import { colors, fonts, rootFontSize } from "./theme-contract.css"
 
-export { rootFontSize, fonts, colors }
+export { fonts, colors }
+
+export const rootFontSize = palette.fontSizes.px19
 
 export const typography = new Typography({
   baseFontSize: rootFontSize,
@@ -304,4 +306,17 @@ export const layers = {
   third: palette.zIndices.z3,
   second: palette.zIndices.z2,
   base: palette.zIndices.z1,
+}
+
+// CWKW collection colors
+export const cwkwColor = {
+  primaryDark: palette.colors.hex333333,
+  accent: {
+    base: palette.colors.hex5C3A37,
+    dark: palette.colors.hex9D2832_dark20,
+    contrast: palette.colors.hex9D2832_light60,
+  },
+  surfaceDark: palette.colors.hexFBF6EC_dark10,
+  heading: palette.colors.hexAD7D77,
+  focus: palette.colors.hexE6B469,
 }
