@@ -409,7 +409,7 @@ export const palette = {
 
   transform: {
     scale1_02: "scale(1.02)",
-    scale1_03: "scale(1.03)",
+    scale1_03: "scale(1.03)", // could replace scale: 1.03 with transform: s1_03
     translateYNeg3px: "translateY(-3px)",
   },
 

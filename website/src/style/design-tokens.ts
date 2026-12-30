@@ -1,6 +1,6 @@
 import Typography from "typography"
+import { colors, fonts, rootFontSize } from "./app-theme-contract.css"
 import { palette } from "./palette"
-import { colors, fonts, rootFontSize } from "./theme-contract.css"
 
 export { rootFontSize, fonts, colors }
 

@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css"
+import { colors } from "src/style/app-theme-contract.css"
 import { radii } from "src/style/design-tokens"
-import { colors } from "src/style/theme-contract.css"
 import { cleanButton } from "./button.css"
 
 export const subtleButton = style([
