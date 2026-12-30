@@ -1,5 +1,5 @@
 import { style } from "@vanilla-extract/css"
-import { radii, thickness } from "src/style/constants"
+import { radii, thickness } from "src/style/design-tokens"
 
 export const roleSelect = style({
   width: "8rem",

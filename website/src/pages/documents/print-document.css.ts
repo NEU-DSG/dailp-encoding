@@ -7,7 +7,7 @@ import {
   mediaQueries,
   thickness,
   vspace,
-} from "src/style/constants"
+} from "src/style/design-tokens"
 
 const printFonts = {
   quattrocento: `"Quattrocento", serif`,

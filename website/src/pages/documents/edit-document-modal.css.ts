@@ -1,5 +1,5 @@
 import { style } from "@vanilla-extract/css"
-import { fonts } from "src/style/constants"
+import { fonts } from "src/style/design-tokens"
 
 export const overlay = style({
   position: "fixed",
@@ -202,6 +202,8 @@ export const errorBanner = style({
   backgroundColor: "#ffe6e6",
   color: "#a50e0e",
   fontSize: "14px",
+})
+
 // Cancel confirmation styles
 export const messageTitle = style({
   fontSize: "36px",
